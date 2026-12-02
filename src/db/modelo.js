@@ -1,0 +1,48 @@
+// Reglas comunes a todos los registros de la app.
+
+/**
+ * Versión del FORMATO de datos (no de la app). Si algún día cambia la forma
+ * de guardar algo, se sube este número y el importador convierte lo antiguo.
+ */
+export const FORMAT_VERSION = 1;
+
+/** Módulos con datos. Cada uno es una tabla y se puede exportar por separado. */
+export const MODULOS = ['rotaciones', 'horas', 'tareas', 'aprendizajes'];
+
+export const NOMBRES_MODULOS = {
+  rotaciones: 'Rotaciones',
+  horas: 'Horas',
+  tareas: 'Tareas',
+  aprendizajes: 'Aprendizajes',
+};
+
+/**
+ * Identificador único (UUID v4). Usa el del navegador si existe; si no
+ * (p. ej. probando por la red local sin HTTPS), lo genera con números aleatorios seguros.
+ */
+export function nuevoId() {
+  if (globalThis.crypto?.randomUUID) return crypto.randomUUID();
+  const b = crypto.getRandomValues(new Uint8Array(16));
+  b[6] = (b[6] & 0x0f) | 0x40;
+  b[8] = (b[8] & 0x3f) | 0x80;
+  const h = [...b].map((x) => x.toString(16).padStart(2, '0')).join('');
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
+}
+
+/** Fecha y hora actual en formato ISO (p. ej. "2026-12-01T09:30:00.000Z"). */
+export function ahora() {
+  return new Date().toISOString();
+}
+
+/** Añade id, createdAt y updatedAt a un registro nuevo. */
+export function registroNuevo(campos) {
+  const t = ahora();
+  return { id: nuevoId(), ...campos, createdAt: t, updatedAt: t };
+}
+
+/** Convierte "2026-12-01" en "01/12/2026" para mostrarlo. */
+export function fechaLegible(iso) {
+  if (!iso) return '';
+  const [a, m, d] = iso.split('-');
+  return a && m && d ? `${d}/${m}/${a}` : iso;
+}

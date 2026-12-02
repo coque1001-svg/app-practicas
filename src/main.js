@@ -1,0 +1,27 @@
+// Punto de arranque de la app
+import { registerSW } from 'virtual:pwa-register';
+import './styles.css';
+import './ui/instalacion.js'; // empieza a escuchar el aviso de instalación de Android cuanto antes
+import { iniciarRouter } from './router.js';
+import { crearBarraInferior, marcarActivo } from './ui/barra-inferior.js';
+import { vistaRotaciones } from './views/rotaciones.js';
+import { vistaHoras, vistaTareas, vistaAprendizajes } from './views/proximamente.js';
+import { vistaAjustes } from './views/ajustes.js';
+
+const app = document.querySelector('#app');
+const contenido = document.createElement('div');
+const barra = crearBarraInferior();
+app.append(contenido, barra);
+
+const rutas = {
+  rotaciones: vistaRotaciones,
+  horas: vistaHoras,
+  tareas: vistaTareas,
+  aprendizajes: vistaAprendizajes,
+  ajustes: vistaAjustes,
+};
+
+iniciarRouter(contenido, rutas, (modulo) => marcarActivo(barra, modulo));
+
+// Service worker: permite que la app funcione sin conexión tras la primera carga
+registerSW({ immediate: true });

@@ -1,0 +1,76 @@
+# Mis Prácticas
+
+App móvil (PWA) para llevar el control de mis rotaciones y prácticas hospitalarias.
+Los datos se guardan **solo en el móvil**: sin servidor, sin cuentas, sin analíticas.
+
+> ⚠️ No introducir nunca datos identificables de pacientes.
+
+## Arrancar en el ordenador (Windows)
+
+Abre una terminal en esta carpeta y ejecuta, uno por uno:
+
+```
+npm install
+npm run dev
+```
+
+Abre en el navegador la dirección que aparece (normalmente `http://localhost:5173`).
+Para parar: `Ctrl + C` en la terminal.
+
+## Probar en el móvil (misma wifi)
+
+```
+npm run dev -- --host
+```
+
+Abre en el móvil la dirección que aparece como **Network** (p. ej. `http://192.168.1.20:5173`).
+Así se ve y se usa la app, pero **la instalación y el modo sin conexión necesitan HTTPS**: se prueban del todo cuando esté publicada.
+
+## Pruebas automáticas
+
+```
+npm test
+```
+
+Incluye la prueba de ida y vuelta de la copia de seguridad (exportar → borrar → importar → datos idénticos).
+
+## Probar el modo sin conexión en el ordenador
+
+```
+npm run build
+npm run preview
+```
+
+Abre la dirección que aparece, espera un momento, y en Chrome: `F12` → pestaña **Application** → **Service workers** → marca **Offline** y recarga. La app debe seguir funcionando.
+
+## Estructura
+
+```
+src/main.js            arranque y lista de pantallas
+src/router.js          navegación (#/rotaciones, #/ajustes…)
+src/styles.css         estilos (claro/oscuro automático)
+src/ui/                piezas comunes (cabecera, barra inferior, instalación)
+src/views/             pantallas
+src/db/                base de datos local (Dexie) y modelo de datos
+src/export/            copia de seguridad y compartir
+tests/                 pruebas automáticas
+scripts/               utilidades (generar iconos: npm run iconos)
+public/                iconos de la app
+```
+
+## Formato de la copia de seguridad (versión 1)
+
+```json
+{"app":"mis-practicas","formatVersion":1,"exportedAt":"…","modulos":["rotaciones",…],"datos":{"rotaciones":[…],…}}
+```
+
+Todo registro lleva `id` (UUID), `createdAt` y `updatedAt`. Las relaciones van por ID (`rotacionId`).
+Si el formato cambia, se sube `formatVersion` y el importador seguirá leyendo las versiones antiguas.
+
+## Publicación en GitHub Pages
+
+- Repositorio: `app-practicas` (público), rama `main`.
+- Cada `git push` a `main` lanza `.github/workflows/deploy.yml`: instala, **ejecuta las pruebas**, compila y publica. Si las pruebas fallan, no se publica.
+- Activar una sola vez en GitHub: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+- Dirección: `https://TU_USUARIO.github.io/app-practicas/`
+- En el móvil, instálala desde **Ajustes → Añadir a pantalla de inicio** (Safari en iPhone, Chrome en Android).

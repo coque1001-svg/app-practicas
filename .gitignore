@@ -1,0 +1,20 @@
+# Dependencias y compilaciones (se regeneran con npm install / npm run build)
+node_modules/
+dist/
+dev-dist/
+
+# Variables de entorno y secretos
+.env
+.env.*
+
+# Configuración local de Claude Code
+.claude/settings.local.json
+
+*.log
+
+# Cachés
+.cache/
+
+# Archivos del sistema
+Thumbs.db
+.DS_Store

@@ -1,0 +1,105 @@
+// Prueba de ida y vuelta: exportar → borrar → importar → los datos deben ser idénticos.
+import 'fake-indexeddb/auto';
+import { describe, it, expect, beforeEach } from 'vitest';
+import { db } from '../src/db/database.js';
+import { MODULOS, FORMAT_VERSION, registroNuevo } from '../src/db/modelo.js';
+import { exportarJSON, leerCopia, importarCopia, resumenCopia } from '../src/export/backup.js';
+
+/** Todos los datos de la base, ordenados por id para comparar. */
+async function volcado() {
+  const salida = {};
+  for (const m of MODULOS) {
+    salida[m] = (await db.table(m).toArray()).sort((a, b) => a.id.localeCompare(b.id));
+  }
+  return salida;
+}
+
+async function borrarTodo() {
+  await Promise.all(db.tables.map((t) => t.clear()));
+}
+
+/** Datos variados: tildes, emojis, saltos de línea, comillas, nulos, listas, campos vacíos. */
+async function rellenar() {
+  const r1 = registroNuevo({ nombre: 'Farmacotecnia', servicio: 'Farmacia hospitalaria', fechaInicio: '2026-10-01', fechaFin: '2026-12-31', tutor: 'Tutor de prueba', notas: 'Línea 1\nLínea 2 "comillas" <etiqueta> & ñ 💊', archivada: false });
+  const r2 = registroNuevo({ nombre: 'Rotación B', servicio: '', fechaInicio: '', fechaFin: '', tutor: '', notas: '', archivada: true });
+  await db.rotaciones.bulkAdd([r1, r2]);
+  await db.horas.bulkAdd([
+    registroNuevo({ fecha: '2026-11-03', horaInicio: '08:00', horaFin: '15:00', rotacionId: r1.id, comentario: 'Mañana normal' }),
+    registroNuevo({ fecha: '2026-11-04', horaInicio: '08:30', horaFin: '14:45', rotacionId: r2.id, comentario: '' }),
+  ]);
+  await db.tareas.bulkAdd([
+    registroNuevo({ titulo: 'Repasar nutrición parenteral', rotacionId: r1.id, fechaLimite: '2026-12-15', estado: 'pendiente', notas: '' }),
+    registroNuevo({ titulo: 'Duda general', rotacionId: null, fechaLimite: null, estado: 'hecha', notas: '¿Qué es…?' }),
+  ]);
+  await db.aprendizajes.bulkAdd([
+    registroNuevo({ fecha: '2026-11-05', rotacionId: r1.id, texto: 'Cabina de flujo laminar: técnica aséptica', etiquetas: ['técnica', 'estériles'] }),
+    registroNuevo({ fecha: '2026-11-06', rotacionId: r2.id, texto: 'Sin etiquetas', etiquetas: [] }),
+  ]);
+}
+
+beforeEach(borrarTodo);
+
+describe('Copia de seguridad', () => {
+  it('exportar → borrar → importar devuelve exactamente los mismos datos', async () => {
+    await rellenar();
+    const antes = await volcado();
+
+    const json = await exportarJSON();
+    expect(json).not.toContain('\n  '); // JSON compacto, sin sangrías
+
+    await borrarTodo();
+    expect(await db.rotaciones.count()).toBe(0);
+
+    await importarCopia(leerCopia(json));
+    const despues = await volcado();
+
+    expect(despues).toEqual(antes);
+    // Comparación también como texto, para detectar cualquier diferencia de tipo
+    expect(JSON.stringify(despues)).toBe(JSON.stringify(antes));
+  });
+
+  it('el archivo lleva app, versión de formato y módulos', async () => {
+    await rellenar();
+    const copia = JSON.parse(await exportarJSON());
+    expect(copia.app).toBe('mis-practicas');
+    expect(copia.formatVersion).toBe(FORMAT_VERSION);
+    expect(copia.modulos).toEqual(MODULOS);
+    expect(resumenCopia(leerCopia(JSON.stringify(copia)))).toEqual({ rotaciones: 2, horas: 2, tareas: 2, aprendizajes: 2 });
+  });
+
+  it('exportar un solo módulo e importarlo no toca los demás', async () => {
+    await rellenar();
+    const soloRotaciones = await exportarJSON(['rotaciones']);
+    expect(JSON.parse(soloRotaciones).modulos).toEqual(['rotaciones']);
+
+    await db.rotaciones.clear();
+    await db.horas.add(registroNuevo({ fecha: '2026-11-10', horaInicio: '08:00', horaFin: '15:00', rotacionId: 'x', comentario: 'nueva' }));
+    const horasAntes = await db.horas.toArray();
+
+    await importarCopia(leerCopia(soloRotaciones));
+    expect(await db.rotaciones.count()).toBe(2);
+    expect(await db.horas.toArray()).toEqual(horasAntes);
+  });
+
+  it('un archivo inválido se rechaza sin borrar nada', async () => {
+    await rellenar();
+    const antes = await volcado();
+
+    expect(() => leerCopia('esto no es json')).toThrow();
+    expect(() => leerCopia('{"app":"otra-app","formatVersion":1}')).toThrow('no es una copia');
+    expect(() => leerCopia(JSON.stringify({ app: 'mis-practicas', formatVersion: 99, modulos: ['rotaciones'], datos: { rotaciones: [] } }))).toThrow('más nueva');
+    expect(() => leerCopia(JSON.stringify({ app: 'mis-practicas', formatVersion: 1, modulos: ['rotaciones'], datos: { rotaciones: [{ nombre: 'sin id' }] } }))).toThrow('identificador');
+
+    expect(await volcado()).toEqual(antes);
+  });
+
+  it('si la importación falla a medias, no se pierde nada', async () => {
+    await rellenar();
+    const antes = await volcado();
+    // Copia válida en rotaciones, pero con un registro de horas que la base rechaza (id no válido como clave)
+    const copia = leerCopia(await exportarJSON());
+    copia.datos.horas = [{ id: 'ok' }, { id: { no: 'válido' } }];
+    await expect(importarCopia(copia)).rejects.toThrow();
+    expect(await volcado()).toEqual(antes);
+  });
+});
