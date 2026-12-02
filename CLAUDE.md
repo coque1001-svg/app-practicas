@@ -77,3 +77,11 @@ Rotaciones · Horas · Tareas · Aprendizajes · Calendario · Memoria final · 
 
 ## Estructura prevista (se creará al empezar)
 - `src/` código de la app · `src/db/` base de datos local · `src/export/` exportar/importar · `public/` iconos y manifiesto
+
+## Actualizaciones y datos existentes
+La app ya está publicada y puede haber datos reales guardados en los móviles. Cualquier cambio debe respetarlos.
+1. **Migraciones obligatorias:** nunca cambiar la estructura de la base de datos sin una migración (nueva versión en Dexie con `.version(n).stores(...).upgrade(...)`) que conserve los datos ya guardados. Nunca borrar ni modificar una versión anterior ya publicada: solo añadir nuevas.
+2. **Probar con datos antiguos:** antes de cada cambio de estructura, añadir un test que cargue datos con el formato de la versión anterior, ejecute la migración y compruebe que no se pierde ni se altera nada.
+3. **Copias de seguridad antiguas:** el importador debe seguir leyendo todas las versiones anteriores del formato JSON (convertirlas al formato actual al importar). Mantener un test con un archivo de ejemplo de cada versión antigua.
+4. **Versión visible y aviso de actualización:** mostrar la versión de la app en Ajustes. Cuando se descargue una actualización, mostrar el aviso "Hay una versión nueva, reinicia la app" (sin recargar sola, para no perder lo que se esté escribiendo).
+5. **Dirección fija:** no renombrar el repositorio `app-practicas` ni cambiar la dirección publicada (`https://coque1001-svg.github.io/app-practicas/`): las apps ya instaladas dejarían de funcionar y sus datos no pasarían a la nueva dirección (en iPhone, cada app instalada guarda sus datos aparte).
