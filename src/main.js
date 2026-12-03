@@ -7,6 +7,7 @@ import { crearBarraInferior, marcarActivo } from './ui/barra-inferior.js';
 import { vistaRotaciones } from './views/rotaciones.js';
 import { vistaHoras, vistaTareas, vistaAprendizajes } from './views/proximamente.js';
 import { vistaAjustes } from './views/ajustes.js';
+import { vistaFestivos } from './views/festivos.js';
 
 const app = document.querySelector('#app');
 const contenido = document.createElement('div');
@@ -19,6 +20,7 @@ const rutas = {
   tareas: vistaTareas,
   aprendizajes: vistaAprendizajes,
   ajustes: vistaAjustes,
+  festivos: vistaFestivos,
 };
 
 iniciarRouter(contenido, rutas, (modulo) => marcarActivo(barra, modulo));

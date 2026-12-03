@@ -249,3 +249,6 @@ ol.pasos li { margin-bottom: 6px; }
 .dos-columnas { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 10px; }
 .dos-columnas input { min-width: 0; }
 .tramo-texto { display: block; margin-bottom: 6px; }
+
+/* Separación antes del botón Guardar de los formularios */
+form .btn-primario { margin-top: 18px; }

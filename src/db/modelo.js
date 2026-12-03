@@ -21,13 +21,14 @@ export function rotacionAFormato2(r) {
 }
 
 /** Módulos con datos. Cada uno es una tabla y se puede exportar por separado. */
-export const MODULOS = ['rotaciones', 'horas', 'tareas', 'aprendizajes'];
+export const MODULOS = ['rotaciones', 'horas', 'tareas', 'aprendizajes', 'festivos'];
 
 export const NOMBRES_MODULOS = {
   rotaciones: 'Rotaciones',
   horas: 'Horas',
   tareas: 'Tareas',
   aprendizajes: 'Aprendizajes',
+  festivos: 'Festivos',
 };
 
 /**
