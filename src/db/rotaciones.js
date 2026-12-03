@@ -2,14 +2,28 @@
 import { db } from './database.js';
 import { registroNuevo, ahora } from './modelo.js';
 
+const texto = (v) => String(v ?? '').trim();
+
+/** Un tramo de horario: fechas desde/hasta y horas (siempre de lunes a viernes). */
+function limpiarTramo(t) {
+  return {
+    desde: texto(t?.desde),
+    hasta: texto(t?.hasta),
+    horaInicio: texto(t?.horaInicio),
+    horaFin: texto(t?.horaFin),
+  };
+}
+
 /** Deja solo los campos permitidos, con espacios sobrantes quitados. */
 function limpiar(datos) {
-  const texto = (v) => String(v ?? '').trim();
+  const horarios = Array.isArray(datos.horarios) ? datos.horarios.map(limpiarTramo) : [];
   return {
     nombre: texto(datos.nombre),
+    tipo: datos.tipo === 'troncal' ? 'troncal' : 'rotacion',
     servicio: texto(datos.servicio),
     fechaInicio: texto(datos.fechaInicio),
     fechaFin: texto(datos.fechaFin),
+    horarios: horarios.sort((a, b) => a.desde.localeCompare(b.desde)),
     tutor: texto(datos.tutor),
     notas: texto(datos.notas),
   };
@@ -21,6 +35,17 @@ export function validarRotacion(datos) {
   if (!r.nombre) return 'El nombre es obligatorio.';
   if (r.fechaInicio && r.fechaFin && r.fechaFin < r.fechaInicio) {
     return 'La fecha de fin no puede ser anterior a la de inicio.';
+  }
+  for (const [i, t] of r.horarios.entries()) {
+    const n = `Horario ${i + 1}`;
+    if (!t.desde || !t.hasta || !t.horaInicio || !t.horaFin) return `${n}: rellena las fechas y las horas.`;
+    if (t.hasta < t.desde) return `${n}: la fecha «hasta» es anterior a «desde».`;
+    if (t.horaFin <= t.horaInicio) return `${n}: la hora de fin debe ser posterior a la de inicio.`;
+    if ((r.fechaInicio && t.desde < r.fechaInicio) || (r.fechaFin && t.hasta > r.fechaFin)) {
+      return `${n}: sus fechas quedan fuera del periodo de la rotación.`;
+    }
+    const anterior = r.horarios[i - 1];
+    if (anterior && t.desde <= anterior.hasta) return `${n}: se solapa con el horario ${i}.`;
   }
   return null;
 }

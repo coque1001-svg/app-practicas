@@ -1,6 +1,6 @@
 // Pantallas del módulo Rotaciones: lista, detalle y formulario (nueva / editar).
 import { cabecera, esc, toast, AVISO_PACIENTES } from '../ui/comun.js';
-import { fechaLegible } from '../db/modelo.js';
+import { fechaLegible, sumarDias, TIPOS_ROTACION } from '../db/modelo.js';
 import { ir } from '../router.js';
 import {
   listarRotaciones,
@@ -34,12 +34,19 @@ function periodo(r) {
   return 'Sin fechas';
 }
 
+/** Un horario en dos líneas: fechas y horas. */
+function textoTramo(t) {
+  return `<span class="tramo-texto">${esc(fechaLegible(t.desde))} – ${esc(fechaLegible(t.hasta))}<br><strong>${esc(t.horaInicio)}–${esc(t.horaFin)}</strong> · lunes a viernes</span>`;
+}
+
+const etiquetaTipo = (r) => (r.tipo === 'troncal' ? '<span class="etiqueta">Troncal</span> ' : '');
+
 async function lista(contenedor) {
   const rotaciones = await listarRotaciones();
   const elementos = rotaciones
     .map(
       (r) => `<li><a href="#/rotaciones/${encodeURIComponent(r.id)}">
-        <div class="titulo">${esc(r.nombre)}</div>
+        <div class="titulo">${etiquetaTipo(r)}${esc(r.nombre)}</div>
         <div class="detalle">${r.servicio ? esc(r.servicio) + ' · ' : ''}${periodo(r)}</div>
       </a></li>`,
     )
@@ -64,8 +71,12 @@ function detalle(contenedor, r) {
     <main>
       <div class="tarjeta">
         <dl class="datos">
+          <dt>Tipo</dt><dd>${TIPOS_ROTACION[r.tipo] ?? TIPOS_ROTACION.rotacion}</dd>
           ${fila('Servicio', r.servicio)}
           <dt>Periodo</dt><dd>${periodo(r)}</dd>
+          <dt>Horario</dt><dd>${
+            r.horarios?.length ? r.horarios.map(textoTramo).join('') : 'Sin horario'
+          }</dd>
           ${fila('Tutor/a', r.tutor)}
           ${fila('Notas', r.notas)}
         </dl>
@@ -87,10 +98,38 @@ function detalle(contenedor, r) {
   });
 }
 
-function formulario(contenedor, r) {
+
+/** Una fila del editor de horarios. */
+function filaTramo(t = {}) {
+  const v = (c) => esc(t[c] ?? '');
+  return `<fieldset class="tramo">
+      <div class="dos-columnas">
+        <div><label>Desde</label><input type="date" name="tDesde" value="${v('desde')}"></div>
+        <div><label>Hasta</label><input type="date" name="tHasta" value="${v('hasta')}"></div>
+        <div><label>Entrada</label><input type="time" name="tInicio" value="${v('horaInicio')}"></div>
+        <div><label>Salida</label><input type="time" name="tFin" value="${v('horaFin')}"></div>
+      </div>
+      <button type="button" class="btn btn-peligro btn-quitar">Quitar este horario</button>
+    </fieldset>`;
+}
+
+/** Horas del último horario de otra rotación del mismo tipo (para rellenar más rápido). */
+function horasSugeridas(otras, tipo) {
+  for (const o of otras) {
+    if (o.tipo === tipo && o.horarios?.length) {
+      const t = o.horarios[o.horarios.length - 1];
+      return { horaInicio: t.horaInicio, horaFin: t.horaFin };
+    }
+  }
+  return { horaInicio: '', horaFin: '' };
+}
+
+async function formulario(contenedor, r) {
   const editando = Boolean(r);
   const v = (campo) => esc(r?.[campo] ?? '');
   const volver = editando ? `#/rotaciones/${encodeURIComponent(r.id)}` : '#/rotaciones';
+  const otras = (await listarRotaciones()).filter((o) => o.id !== r?.id);
+  const tipo = r?.tipo === 'troncal' ? 'troncal' : 'rotacion';
 
   contenedor.innerHTML = `
     ${cabecera(editando ? 'Editar rotación' : 'Nueva rotación', { atras: volver })}
@@ -98,6 +137,12 @@ function formulario(contenedor, r) {
       <form id="form" novalidate>
         <label for="nombre">Nombre <span class="obligatorio">*</span></label>
         <input id="nombre" name="nombre" required maxlength="120" value="${v('nombre')}" placeholder="Ej.: Farmacotecnia" autocomplete="off">
+
+        <label for="tipo">Tipo</label>
+        <select id="tipo" name="tipo">
+          <option value="rotacion"${tipo === 'rotacion' ? ' selected' : ''}>Rotación (las que van cambiando)</option>
+          <option value="troncal"${tipo === 'troncal' ? ' selected' : ''}>Troncal (todo el periodo)</option>
+        </select>
 
         <label for="servicio">Servicio</label>
         <input id="servicio" name="servicio" maxlength="120" value="${v('servicio')}" placeholder="Ej.: Farmacia hospitalaria" autocomplete="off">
@@ -107,6 +152,11 @@ function formulario(contenedor, r) {
 
         <label for="fechaFin">Fecha de fin</label>
         <input id="fechaFin" name="fechaFin" type="date" value="${v('fechaFin')}">
+
+        <label>Horario</label>
+        <p class="ayuda">Siempre de lunes a viernes. Si el horario cambia (p. ej. una primera semana intensiva), añade un horario por cada tramo de fechas.</p>
+        <div id="tramos">${(r?.horarios ?? []).map(filaTramo).join('')}</div>
+        <button type="button" class="btn" id="anadirTramo">+ Añadir horario</button>
 
         <label for="tutor">Tutor/a</label>
         <input id="tutor" name="tutor" maxlength="120" value="${v('tutor')}" autocomplete="off">
@@ -123,10 +173,28 @@ function formulario(contenedor, r) {
 
   const form = contenedor.querySelector('#form');
   const cajaError = contenedor.querySelector('#error');
+  const tramos = contenedor.querySelector('#tramos');
+
+  // Quitar un horario
+  tramos.addEventListener('click', (e) => {
+    if (e.target.closest('.btn-quitar')) e.target.closest('.tramo').remove();
+  });
+
+  // Añadir un horario, ya rellenado con lo más probable
+  contenedor.querySelector('#anadirTramo').addEventListener('click', () => {
+    const datos = leerFormulario(form);
+    const ultimo = datos.horarios[datos.horarios.length - 1];
+    const nuevo = {
+      desde: ultimo?.hasta ? sumarDias(ultimo.hasta, 1) : datos.fechaInicio,
+      hasta: datos.fechaFin,
+      ...(ultimo ? { horaInicio: ultimo.horaInicio, horaFin: ultimo.horaFin } : horasSugeridas(otras, datos.tipo)),
+    };
+    tramos.insertAdjacentHTML('beforeend', filaTramo(nuevo));
+  });
 
   form.addEventListener('submit', async (evento) => {
     evento.preventDefault();
-    const datos = Object.fromEntries(new FormData(form));
+    const datos = leerFormulario(form);
     const error = validarRotacion(datos);
     if (error) {
       cajaError.textContent = error;
@@ -148,4 +216,15 @@ function formulario(contenedor, r) {
       cajaError.hidden = false;
     }
   });
+}
+
+/** Recoge los campos del formulario, con los horarios como lista. */
+function leerFormulario(form) {
+  const fd = new FormData(form);
+  const campos = ['tDesde', 'tHasta', 'tInicio', 'tFin'];
+  const [desde, hasta, inicio, fin] = campos.map((n) => fd.getAll(n));
+  const datos = Object.fromEntries(fd);
+  for (const c of campos) delete datos[c];
+  datos.horarios = desde.map((_, i) => ({ desde: desde[i], hasta: hasta[i], horaInicio: inicio[i], horaFin: fin[i] }));
+  return datos;
 }

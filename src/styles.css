@@ -222,3 +222,30 @@ input:focus, textarea:focus { outline: 2px solid var(--primario); outline-offset
 
 ol.pasos { padding-left: 22px; margin: 6px 0 0; }
 ol.pasos li { margin-bottom: 6px; }
+
+/* Etiqueta pequeña (p. ej. "Troncal") */
+.etiqueta {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--primario-suave);
+  color: var(--texto);
+  font-size: 0.75rem;
+  font-weight: 600;
+  vertical-align: middle;
+}
+
+/* Editor de horarios de una rotación */
+.tramo {
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  background: var(--superficie);
+  padding: 4px 12px 12px;
+  min-width: 0; /* los fieldset no encogen por defecto y se salían de la pantalla */
+  margin: 0 0 10px;
+}
+.tramo label { margin-top: 8px; font-weight: 500; font-size: 0.9rem; }
+.tramo .btn { min-height: 44px; margin: 12px 0 0; }
+.dos-columnas { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 10px; }
+.dos-columnas input { min-width: 0; }
+.tramo-texto { display: block; margin-bottom: 6px; }

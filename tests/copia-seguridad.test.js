@@ -1,5 +1,6 @@
 // Prueba de ida y vuelta: exportar → borrar → importar → los datos deben ser idénticos.
 import 'fake-indexeddb/auto';
+import { readFileSync } from 'node:fs';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { db } from '../src/db/database.js';
 import { MODULOS, FORMAT_VERSION, registroNuevo } from '../src/db/modelo.js';
@@ -20,8 +21,8 @@ async function borrarTodo() {
 
 /** Datos variados: tildes, emojis, saltos de línea, comillas, nulos, listas, campos vacíos. */
 async function rellenar() {
-  const r1 = registroNuevo({ nombre: 'Farmacotecnia', servicio: 'Farmacia hospitalaria', fechaInicio: '2026-10-01', fechaFin: '2026-12-31', tutor: 'Tutor de prueba', notas: 'Línea 1\nLínea 2 "comillas" <etiqueta> & ñ 💊', archivada: false });
-  const r2 = registroNuevo({ nombre: 'Rotación B', servicio: '', fechaInicio: '', fechaFin: '', tutor: '', notas: '', archivada: true });
+  const r1 = registroNuevo({ nombre: 'Farmacotecnia', tipo: 'troncal', servicio: 'Farmacia hospitalaria', fechaInicio: '2026-10-01', fechaFin: '2026-12-31', horarios: [{ desde: '2026-10-01', hasta: '2026-10-07', horaInicio: '08:30', horaFin: '15:00' }, { desde: '2026-10-08', hasta: '2026-12-31', horaInicio: '08:30', horaFin: '11:30' }], tutor: 'Tutor de prueba', notas: 'Línea 1\nLínea 2 "comillas" <etiqueta> & ñ 💊', archivada: false });
+  const r2 = registroNuevo({ nombre: 'Rotación B', tipo: 'rotacion', servicio: '', fechaInicio: '', fechaFin: '', horarios: [], tutor: '', notas: '', archivada: true });
   await db.rotaciones.bulkAdd([r1, r2]);
   await db.horas.bulkAdd([
     registroNuevo({ fecha: '2026-11-03', horaInicio: '08:00', horaFin: '15:00', rotacionId: r1.id, comentario: 'Mañana normal' }),
@@ -91,6 +92,21 @@ describe('Copia de seguridad', () => {
     expect(() => leerCopia(JSON.stringify({ app: 'mis-practicas', formatVersion: 1, modulos: ['rotaciones'], datos: { rotaciones: [{ nombre: 'sin id' }] } }))).toThrow('identificador');
 
     expect(await volcado()).toEqual(antes);
+  });
+
+  it('importa una copia antigua (formato 1) sin perder nada', async () => {
+    const texto = readFileSync(new URL('./ejemplos/copia-formato-1.json', import.meta.url), 'utf8');
+    const original = JSON.parse(texto);
+    const copia = leerCopia(texto);
+    expect(copia.formatVersion).toBe(FORMAT_VERSION);
+    await importarCopia(copia);
+
+    // Rotación: todo igual + tipo y horarios por defecto
+    expect(await db.rotaciones.toArray()).toEqual([{ ...original.datos.rotaciones[0], tipo: 'rotacion', horarios: [] }]);
+    // El resto de módulos, idénticos
+    for (const m of ['horas', 'tareas', 'aprendizajes']) {
+      expect(await db.table(m).toArray()).toEqual(original.datos[m]);
+    }
   });
 
   it('si la importación falla a medias, no se pierde nada', async () => {

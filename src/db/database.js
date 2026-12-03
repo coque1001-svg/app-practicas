@@ -1,6 +1,10 @@
 // Base de datos local del móvil (IndexedDB) gestionada con Dexie.
 // Todo se guarda solo en este dispositivo: no hay servidor.
+//
+// REGLA: nunca modificar una versión ya publicada. Para cambiar algo,
+// añadir una versión nueva con su migración (.upgrade) y su test.
 import Dexie from 'dexie';
+import { rotacionAFormato2 } from './modelo.js';
 
 export const db = new Dexie('mis-practicas');
 
@@ -16,3 +20,21 @@ db.version(1).stores({
   tareas: 'id, rotacionId, estado',
   aprendizajes: 'id, fecha, rotacionId',
 });
+
+// Versión 2:
+//   rotaciones: + tipo ('troncal'|'rotacion'), + horarios (lista de tramos
+//               { desde, hasta, horaInicio, horaFin }; siempre de lunes a viernes)
+//   festivos:   tabla nueva: desde, hasta, nombre (un día suelto tiene desde = hasta)
+//   eventos:    tabla nueva (sesiones de formación): titulo, fecha, horaInicio, horaFin,
+//               lugar, rotacionId (o null), notas
+// Las rotaciones que ya existían pasan a tipo 'rotacion' sin horario; nada más cambia.
+db.version(2)
+  .stores({
+    festivos: 'id, desde',
+    eventos: 'id, fecha, rotacionId',
+  })
+  .upgrade((tx) =>
+    tx.table('rotaciones').toCollection().modify((r) => {
+      rotacionAFormato2(r);
+    }),
+  );

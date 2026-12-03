@@ -1,6 +1,6 @@
 // Copia de seguridad: exportar a JSON (todo o por módulos) e importar.
 import { db } from '../db/database.js';
-import { FORMAT_VERSION, MODULOS } from '../db/modelo.js';
+import { FORMAT_VERSION, MODULOS, rotacionAFormato2 } from '../db/modelo.js';
 
 const ID_APP = 'mis-practicas';
 
@@ -27,10 +27,18 @@ export async function exportarJSON(modulos = MODULOS) {
 }
 
 /**
- * Convierte copias de versiones antiguas al formato actual.
- * Cuando exista la versión 2, aquí se añadirá: if (copia.formatVersion === 1) { ...; copia.formatVersion = 2; }
+ * Convierte copias de versiones antiguas al formato actual, paso a paso
+ * (1 → 2 → 3…). Cada paso debe tener su test con un archivo de ejemplo.
  */
 function migrar(copia) {
+  if (copia.formatVersion === 1) {
+    // 1 → 2: las rotaciones ganan tipo y horarios
+    const rotaciones = copia.datos?.rotaciones;
+    if (Array.isArray(rotaciones)) {
+      for (const r of rotaciones) if (r && typeof r === 'object') rotacionAFormato2(r);
+    }
+    copia.formatVersion = 2;
+  }
   return copia;
 }
 

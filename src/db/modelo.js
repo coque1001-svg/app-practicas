@@ -4,7 +4,21 @@
  * Versión del FORMATO de datos (no de la app). Si algún día cambia la forma
  * de guardar algo, se sube este número y el importador convierte lo antiguo.
  */
-export const FORMAT_VERSION = 1;
+export const FORMAT_VERSION = 2;
+
+/** Tipos de rotación. */
+export const TIPOS_ROTACION = { troncal: 'Troncal', rotacion: 'Rotación' };
+
+/**
+ * Lleva una rotación guardada con el formato 1 al formato 2 (modifica el objeto).
+ * La usan la migración de la base de datos y la importación de copias antiguas,
+ * para que las dos conviertan exactamente igual.
+ */
+export function rotacionAFormato2(r) {
+  if (r.tipo !== 'troncal' && r.tipo !== 'rotacion') r.tipo = 'rotacion';
+  if (!Array.isArray(r.horarios)) r.horarios = [];
+  return r;
+}
 
 /** Módulos con datos. Cada uno es una tabla y se puede exportar por separado. */
 export const MODULOS = ['rotaciones', 'horas', 'tareas', 'aprendizajes'];
@@ -38,6 +52,13 @@ export function ahora() {
 export function registroNuevo(campos) {
   const t = ahora();
   return { id: nuevoId(), ...campos, createdAt: t, updatedAt: t };
+}
+
+/** Suma (o resta) días a una fecha "AAAA-MM-DD" y devuelve otra en el mismo formato. */
+export function sumarDias(iso, dias) {
+  const [a, m, d] = iso.split('-').map(Number);
+  const f = new Date(Date.UTC(a, m - 1, d + dias));
+  return f.toISOString().slice(0, 10);
 }
 
 /** Convierte "2026-12-01" en "01/12/2026" para mostrarlo. */
