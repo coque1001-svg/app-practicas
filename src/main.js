@@ -3,6 +3,7 @@ import { iniciarActualizaciones } from './ui/actualizacion.js';
 import './styles.css';
 import './ui/instalacion.js'; // empieza a escuchar el aviso de instalación de Android cuanto antes
 import { iniciarRouter } from './router.js';
+import { recogerCompartido } from './ui/compartido.js';
 import { crearBarraInferior, marcarActivo } from './ui/barra-inferior.js';
 import { vistaRotaciones } from './views/rotaciones.js';
 import { vistaHoras, vistaTareas } from './views/proximamente.js';
@@ -30,6 +31,7 @@ const rutas = {
   'exportar-claude': vistaExportarClaude,
 };
 
+recogerCompartido(); // si se abrió desde «Compartir» (Android), va a un apunte nuevo con ese texto
 iniciarRouter(contenido, rutas, (modulo) => marcarActivo(barra, modulo));
 
 // Service worker: la app funciona sin conexión tras la primera carga, y avisa cuando hay versión nueva

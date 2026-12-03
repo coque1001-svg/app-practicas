@@ -31,6 +31,13 @@ export default defineConfig({
         orientation: 'portrait',
         background_color: '#ffffff',
         theme_color: '#0f766e',
+        // Android: la app aparece en el menú «Compartir» (p. ej. desde Google Lens) y recibe el texto.
+        // Se abre index.html?title=…&text=…&url=… y src/ui/compartido.js crea un apunte con él.
+        share_target: {
+          action: './index.html',
+          method: 'GET',
+          params: { title: 'title', text: 'text', url: 'url' },
+        },
         icons: [
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },

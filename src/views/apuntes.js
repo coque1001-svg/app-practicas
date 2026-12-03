@@ -11,6 +11,7 @@ import { fechaLegible } from '../db/modelo.js';
 import { hoyISO } from '../export/compartir.js';
 import { ir } from '../router.js';
 import { exportarApuntesElegidos } from './exportar-claude.js';
+import { tomarCompartido } from '../ui/compartido.js';
 import { listarRotaciones } from '../db/rotaciones.js';
 import { listarSesiones } from '../db/sesiones.js';
 import { listarApuntes, obtenerApunte, crearApunte, editarApunte, borrarApunte, validarApunte, filtrarApuntes } from '../db/apuntes.js';
@@ -18,6 +19,7 @@ import { listarApuntes, obtenerApunte, crearApunte, editarApunte, borrarApunte, 
 export async function vistaApuntes(contenedor, partes) {
   const [id, accion, valor] = partes;
   if (!id) return lista(contenedor);
+  if (id === 'nuevo' && accion === 'compartido') return formulario(contenedor, null, { compartido: tomarCompartido() });
   if (id === 'nuevo') return formulario(contenedor, null, { [accion === 'sesion' ? 'sesionId' : 'rotacionId']: valor });
   const apunte = await obtenerApunte(id);
   if (!apunte) {
@@ -198,8 +200,8 @@ async function formulario(contenedor, a, inicial = {}) {
   // Valores de partida: los del apunte, o los que vienen de la sesión/rotación desde la que se crea
   const sesionInicial = n.sesion.get(a?.sesionId ?? inicial.sesionId);
   const valores = {
-    titulo: a?.titulo ?? '',
-    texto: a?.texto ?? '',
+    titulo: a?.titulo ?? inicial.compartido?.titulo ?? '',
+    texto: a?.texto ?? inicial.compartido?.texto ?? '',
     fecha: a?.fecha ?? sesionInicial?.fecha ?? hoyISO(),
     sesionId: sesionInicial?.id ?? '',
     rotacionId: a ? a.rotacionId ?? '' : inicial.rotacionId ?? sesionInicial?.rotacionId ?? '',
@@ -235,7 +237,9 @@ async function formulario(contenedor, a, inicial = {}) {
           <button class="btn" id="btn-pdf" type="button">📄 Texto desde un PDF</button>
           <input type="file" id="archivo-pdf" accept="application/pdf,.pdf" hidden>
         </div>
-        <p class="ayuda" id="estado-pdf" role="status"></p>
+        <p class="ayuda" id="estado-pdf" role="status">${
+          inicial.compartido ? '✅ Texto recibido desde otra app. Revísalo, ponle título y elige su sesión o rotación.' : ''
+        }</p>
         <details class="guia-lens">
           <summary>📷 ¿Apuntes a mano, una foto o una pizarra? Pásalos a texto</summary>
           <p class="ayuda">Tu móvil ya sabe leer el texto de las fotos (también la letra a mano). Copia el texto y pégalo aquí con «📋 Pegar».</p>
@@ -246,6 +250,8 @@ async function formulario(contenedor, a, inicial = {}) {
             <li>Pulsa <strong>Seleccionar todo</strong> y después <strong>Copiar</strong>.</li>
             <li>Vuelve aquí y pulsa <strong>📋 Pegar</strong>.</li>
           </ol>
+          <p class="ayuda">⚡ Más rápido, si tienes la app instalada: en Lens pulsa <strong>Compartir</strong> (en vez de Copiar)
+            y elige <strong>Mis Prácticas</strong>. Se abre un apunte nuevo con el texto ya puesto.</p>
           <p><strong>iPhone (Texto en vivo)</strong></p>
           <ol class="pasos">
             <li>Abre la foto en <strong>Fotos</strong> y pulsa el icono de <strong>Texto en vivo</strong> (abajo a la derecha).</li>
