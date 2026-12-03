@@ -55,17 +55,26 @@ function resumen(textoLargo, max = 110) {
   return t.length > max ? `${t.slice(0, max)}…` : t;
 }
 
-async function lista(contenedor) {
-  const [apuntes, n] = await Promise.all([listarApuntes(), nombres()]);
+/**
+ * Lista corta de apuntes para las fichas de sesión y de rotación.
+ * conOrigen: muestra también la sesión/rotación de cada apunte (necesita n = nombres()).
+ */
+export function listaApuntesHTML(apuntes, { n = null, vacio = 'Aún no hay apuntes.' } = {}) {
+  if (!apuntes.length) return `<p class="ayuda">${esc(vacio)}</p>`;
   const elementos = apuntes
     .map(
       (a) => `<li><a href="#/apuntes/${encodeURIComponent(a.id)}">
         <div class="titulo">${esc(a.titulo || 'Sin título')}</div>
-        <div class="detalle">${fechaLegible(a.fecha)} · ${origen(a, n)}</div>
+        <div class="detalle">${fechaLegible(a.fecha)}${n ? ` · ${origen(a, n)}` : ''}</div>
         ${a.texto ? `<div class="detalle resumen">${esc(resumen(a.texto))}</div>` : ''}
       </a></li>`,
     )
     .join('');
+  return `<ul class="lista">${elementos}</ul>`;
+}
+
+async function lista(contenedor) {
+  const [apuntes, n] = await Promise.all([listarApuntes(), nombres()]);
 
   contenedor.innerHTML = `
     ${cabecera('Apuntes')}
@@ -73,7 +82,7 @@ async function lista(contenedor) {
       <a class="btn btn-primario" href="#/apuntes/nuevo">+ Nuevo apunte</a>
       ${
         apuntes.length
-          ? `<ul class="lista">${elementos}</ul>`
+          ? listaApuntesHTML(apuntes, { n })
           : `<div class="vacio"><div class="grande">📝</div><p>Aún no tienes apuntes.<br>Guarda aquí lo que aprendes en cada sesión y rotación.</p></div>`
       }
     </main>`;
@@ -119,7 +128,13 @@ async function formulario(contenedor, a, inicial = {}) {
     sesionId: sesionInicial?.id ?? '',
     rotacionId: a ? a.rotacionId ?? '' : inicial.rotacionId ?? sesionInicial?.rotacionId ?? '',
   };
-  const volver = editando ? `#/apuntes/${encodeURIComponent(a.id)}` : '#/apuntes';
+  // Si se crea desde una sesión o rotación, se vuelve a ella (al cancelar y al guardar)
+  const desde = !editando && inicial.sesionId && n.sesion.has(inicial.sesionId)
+    ? `#/sesiones/${encodeURIComponent(inicial.sesionId)}`
+    : !editando && inicial.rotacionId && n.rotacion.has(inicial.rotacionId)
+      ? `#/rotaciones/${encodeURIComponent(inicial.rotacionId)}`
+      : null;
+  const volver = editando ? `#/apuntes/${encodeURIComponent(a.id)}` : desde ?? '#/apuntes';
 
   const sesionesOrdenadas = [...n.sesiones].sort((x, y) => y.fecha.localeCompare(x.fecha));
   const opcionesSesion = sesionesOrdenadas
@@ -192,7 +207,7 @@ async function formulario(contenedor, a, inicial = {}) {
       } else {
         const nuevo = await crearApunte(datos);
         toast('Apunte guardado');
-        ir(`#/apuntes/${encodeURIComponent(nuevo.id)}`);
+        ir(desde ?? `#/apuntes/${encodeURIComponent(nuevo.id)}`);
       }
     } catch (e) {
       cajaError.textContent = e.message || 'No se ha podido guardar.';

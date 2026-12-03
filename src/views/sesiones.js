@@ -1,27 +1,75 @@
-// Formulario de sesiones de formación (nueva / editar). Se abre desde el día elegido en el Inicio.
-// Direcciones: #/sesiones/nueva/AAAA-MM-DD  y  #/sesiones/<id>
+// Sesiones de formación: ficha (con sus apuntes) y formulario (nueva / editar).
+// Direcciones:
+//   #/sesiones/nueva/AAAA-MM-DD   nueva sesión ese día
+//   #/sesiones/<id>               ficha de la sesión con sus apuntes
+//   #/sesiones/<id>/editar        editar
 import { cabecera, esc, toast, campoHora, AVISO_PACIENTES } from '../ui/comun.js';
+import { fechaLegible } from '../db/modelo.js';
 import { ir } from '../router.js';
-import { listarRotaciones } from '../db/rotaciones.js';
+import { listarRotaciones, obtenerRotacion } from '../db/rotaciones.js';
+import { apuntesDe } from '../db/apuntes.js';
 import { elegirDia } from './inicio.js';
-import { obtenerSesion, crearSesion, editarSesion, borrarSesion, validarSesion } from '../db/sesiones.js';
+import { listaApuntesHTML } from './apuntes.js';
+import {
+  obtenerSesion, crearSesion, editarSesion, borrarSesion, validarSesion, contarApuntesDeSesion,
+} from '../db/sesiones.js';
 
-const VOLVER = '#/inicio';
+const INICIO = '#/inicio';
+const fichaDe = (id) => `#/sesiones/${encodeURIComponent(id)}`;
 
 export async function vistaSesiones(contenedor, partes) {
-  const [id, fecha] = partes;
-  if (id === 'nueva') return formulario(contenedor, null, fecha);
+  const [id, extra] = partes;
+  if (id === 'nueva') return formulario(contenedor, null, extra);
   const sesion = id && (await obtenerSesion(id));
   if (!sesion) {
-    contenedor.innerHTML = `${cabecera('Sesión', { atras: VOLVER })}
+    contenedor.innerHTML = `${cabecera('Sesión', { atras: INICIO })}
       <main><div class="vacio"><p>Esta sesión ya no existe.</p></div></main>`;
     return;
   }
-  return formulario(contenedor, sesion);
+  if (extra === 'editar') return formulario(contenedor, sesion);
+  return ficha(contenedor, sesion);
+}
+
+/** "13:00–14:00", "desde las 13:00" o '' si no tiene hora. */
+function textoHoras(s) {
+  if (s.horaInicio && s.horaFin) return `${s.horaInicio}–${s.horaFin}`;
+  if (s.horaInicio) return `desde las ${s.horaInicio}`;
+  return '';
+}
+
+async function ficha(contenedor, s) {
+  const [apuntes, rotacion] = await Promise.all([
+    apuntesDe('sesionId', s.id),
+    s.rotacionId ? obtenerRotacion(s.rotacionId) : null,
+  ]);
+  elegirDia(s.fecha); // al volver al Inicio, se ve el día de la sesión
+  const horas = textoHoras(s);
+
+  contenedor.innerHTML = `
+    ${cabecera('Sesión de formación', { atras: INICIO })}
+    <main>
+      <div class="tarjeta">
+        <h2 class="titulo-ficha">🎓 ${esc(s.titulo)}</h2>
+        <dl class="datos">
+          <dt>Fecha</dt><dd>${fechaLegible(s.fecha)}${horas ? ` · ${horas}` : ''}</dd>
+          ${s.lugar ? `<dt>Lugar</dt><dd>${esc(s.lugar)}</dd>` : ''}
+          <dt>Rotación</dt><dd>${
+            rotacion ? `<a href="#/rotaciones/${encodeURIComponent(rotacion.id)}">🏥 ${esc(rotacion.nombre)}</a>` : 'Ninguna (sesión general)'
+          }</dd>
+          ${s.notas ? `<dt>Notas</dt><dd>${esc(s.notas)}</dd>` : ''}
+        </dl>
+        <a class="btn" href="${fichaDe(s.id)}/editar">Editar sesión</a>
+      </div>
+
+      <h2 class="seccion">Apuntes de esta sesión${apuntes.length ? ` (${apuntes.length})` : ''}</h2>
+      <a class="btn btn-primario" href="#/apuntes/nuevo/sesion/${encodeURIComponent(s.id)}">+ Añadir apunte</a>
+      ${listaApuntesHTML(apuntes, { vacio: 'Todavía no hay apuntes de esta sesión.' })}
+    </main>`;
 }
 
 async function formulario(contenedor, s, fechaInicial = '') {
   const editando = Boolean(s);
+  const volver = editando ? fichaDe(s.id) : INICIO;
   const v = (campo) => esc(s?.[campo] ?? '');
   const rotaciones = (await listarRotaciones()).filter((r) => !r.archivada || r.id === s?.rotacionId);
   const opciones = rotaciones
@@ -29,7 +77,7 @@ async function formulario(contenedor, s, fechaInicial = '') {
     .join('');
 
   contenedor.innerHTML = `
-    ${cabecera(editando ? 'Sesión de formación' : 'Nueva sesión', { atras: VOLVER })}
+    ${cabecera(editando ? 'Editar sesión' : 'Nueva sesión', { atras: volver })}
     <main>
       <form id="form" novalidate>
         <label for="titulo">Título <span class="obligatorio">*</span></label>
@@ -58,8 +106,8 @@ async function formulario(contenedor, s, fechaInicial = '') {
 
         <p class="aviso" id="error" hidden></p>
         <button class="btn btn-primario" type="submit">Guardar</button>
-        ${editando ? '<button class="btn btn-peligro" id="borrar" type="button">Borrar</button>' : ''}
-        <a class="btn" href="${VOLVER}">Cancelar</a>
+        ${editando ? '<button class="btn btn-peligro" id="borrar" type="button">Borrar sesión</button>' : ''}
+        <a class="btn" href="${volver}">Cancelar</a>
       </form>
     </main>`;
 
@@ -76,11 +124,16 @@ async function formulario(contenedor, s, fechaInicial = '') {
       return;
     }
     try {
-      if (editando) await editarSesion(s.id, datos);
-      else await crearSesion(datos);
-      toast(editando ? 'Cambios guardados' : 'Sesión añadida');
-      elegirDia(datos.fecha); // al volver, el Inicio muestra el día de la sesión
-      ir(VOLVER);
+      if (editando) {
+        await editarSesion(s.id, datos);
+        toast('Cambios guardados');
+        ir(fichaDe(s.id));
+      } else {
+        await crearSesion(datos);
+        toast('Sesión añadida');
+        elegirDia(datos.fecha); // al volver, el Inicio muestra el día de la sesión
+        ir(INICIO);
+      }
     } catch (e) {
       cajaError.textContent = e.message || 'No se ha podido guardar.';
       cajaError.hidden = false;
@@ -88,9 +141,13 @@ async function formulario(contenedor, s, fechaInicial = '') {
   });
 
   contenedor.querySelector('#borrar')?.addEventListener('click', async () => {
-    if (!confirm(`¿Borrar la sesión «${s.titulo}»? No se puede deshacer.`)) return;
+    const nApuntes = await contarApuntesDeSesion(s.id);
+    let mensaje = `¿Borrar la sesión «${s.titulo}»? No se puede deshacer.`;
+    if (nApuntes) mensaje += `\n\nSus ${nApuntes} apuntes se conservan y quedarán sin sesión.`;
+    if (!confirm(mensaje)) return;
     await borrarSesion(s.id);
     toast('Sesión borrada');
-    ir(VOLVER);
+    elegirDia(s.fecha);
+    ir(INICIO);
   });
 }
