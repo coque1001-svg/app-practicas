@@ -99,10 +99,10 @@ async function detalle(contenedor, r) {
     const rel = await contarRelacionados(r.id);
     let mensaje = `¿Borrar la rotación «${r.nombre}»? No se puede deshacer.`;
     if (rel.seBorran) {
-      mensaje += `\n\nTambién se borrarán ${rel.horas} registros de horas y ${rel.tareas} tareas asociados.`;
+      mensaje += `\n\nTambién se borrarán ${rel.horas} registros de horas asociados.`;
     }
-    if (rel.apuntes || rel.sesiones) {
-      mensaje += `\n\nSe conservan ${rel.apuntes} apuntes y ${rel.sesiones} sesiones, que quedarán sin rotación.`;
+    if (rel.apuntes || rel.sesiones || rel.tareas) {
+      mensaje += `\n\nSe conservan ${rel.apuntes} apuntes, ${rel.tareas} tareas y ${rel.sesiones} sesiones, que quedarán sin rotación.`;
     }
     if (!confirm(mensaje)) return;
     await borrarRotacion(r.id);

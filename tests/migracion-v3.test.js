@@ -29,7 +29,7 @@ describe('Migración de la base de datos v2 → v3', () => {
     // 2) Se abre con el código actual de la app → se ejecuta la migración
     const { db } = await import('../src/db/database.js');
     await db.open();
-    expect(db.verno).toBe(3);
+    expect(db.verno).toBeGreaterThanOrEqual(3);
 
     // 3) Nada se pierde ni cambia, salvo los campos nuevos de los apuntes
     expect(await db.rotaciones.toArray()).toEqual([rot]);

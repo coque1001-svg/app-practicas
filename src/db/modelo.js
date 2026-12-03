@@ -4,7 +4,7 @@
  * Versión del FORMATO de datos (no de la app). Si algún día cambia la forma
  * de guardar algo, se sube este número y el importador convierte lo antiguo.
  */
-export const FORMAT_VERSION = 3;
+export const FORMAT_VERSION = 4;
 
 /** Tipos de rotación. */
 export const TIPOS_ROTACION = { troncal: 'Troncal', rotacion: 'Rotación' };
@@ -31,6 +31,25 @@ export function apunteAFormato3(a) {
   if (!a.rotacionId) a.rotacionId = null;
   if (!Array.isArray(a.etiquetas)) a.etiquetas = [];
   return a;
+}
+
+/** Prioridades de las tareas y con cuántos días de antelación avisan. */
+export const PRIORIDADES = { alta: 'Alta', normal: 'Normal', baja: 'Baja' };
+export const DIAS_AVISO = { alta: 7, normal: 3, baja: 0 };
+
+/**
+ * Lleva una tarea al formato 4 (modifica el objeto): gana sesión y prioridad;
+ * fecha límite, rotación y sesión vacías quedan en null.
+ * La usan la migración de la base de datos y la importación de copias antiguas.
+ */
+export function tareaAFormato4(t) {
+  if (!t.sesionId) t.sesionId = null;
+  if (!t.rotacionId) t.rotacionId = null;
+  if (!t.fechaLimite) t.fechaLimite = null;
+  if (!(t.prioridad in PRIORIDADES)) t.prioridad = 'normal';
+  if (t.estado !== 'hecha') t.estado = 'pendiente';
+  if (typeof t.notas !== 'string') t.notas = '';
+  return t;
 }
 
 /** Módulos con datos. Cada uno es una tabla y se puede exportar por separado. */

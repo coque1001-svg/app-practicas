@@ -11,7 +11,7 @@ import { apuntesDe } from '../db/apuntes.js';
 import { elegirDia } from './inicio.js';
 import { listaApuntesHTML } from './apuntes.js';
 import {
-  obtenerSesion, crearSesion, editarSesion, borrarSesion, validarSesion, contarApuntesDeSesion,
+  obtenerSesion, crearSesion, editarSesion, borrarSesion, validarSesion, contarApuntesDeSesion, contarTareasDeSesion,
 } from '../db/sesiones.js';
 
 const INICIO = '#/inicio';
@@ -141,9 +141,9 @@ async function formulario(contenedor, s, fechaInicial = '') {
   });
 
   contenedor.querySelector('#borrar')?.addEventListener('click', async () => {
-    const nApuntes = await contarApuntesDeSesion(s.id);
+    const [nApuntes, nTareas] = await Promise.all([contarApuntesDeSesion(s.id), contarTareasDeSesion(s.id)]);
     let mensaje = `¿Borrar la sesión «${s.titulo}»? No se puede deshacer.`;
-    if (nApuntes) mensaje += `\n\nSus ${nApuntes} apuntes se conservan y quedarán sin sesión.`;
+    if (nApuntes || nTareas) mensaje += `\n\nSus ${nApuntes} apuntes y ${nTareas} tareas se conservan y quedarán sin sesión.`;
     if (!confirm(mensaje)) return;
     await borrarSesion(s.id);
     toast('Sesión borrada');
