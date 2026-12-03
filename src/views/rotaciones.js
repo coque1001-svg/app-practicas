@@ -5,6 +5,8 @@ import { ir } from '../router.js';
 import { apuntesDe } from '../db/apuntes.js';
 import { listarSesiones } from '../db/sesiones.js';
 import { listaApuntesHTML } from './apuntes.js';
+import { tareasDe } from '../db/tareas.js';
+import { seccionTareasHTML, activarCasillas } from './tareas.js';
 import {
   listarRotaciones,
   obtenerRotacion,
@@ -69,7 +71,11 @@ async function lista(contenedor) {
 
 async function detalle(contenedor, r) {
   const fila = (etiqueta, valor) => (valor ? `<dt>${etiqueta}</dt><dd>${esc(valor)}</dd>` : '');
-  const [apuntes, sesiones] = await Promise.all([apuntesDe('rotacionId', r.id), listarSesiones()]);
+  const [apuntes, sesiones, tareas] = await Promise.all([
+    apuntesDe('rotacionId', r.id),
+    listarSesiones(),
+    tareasDe('rotacionId', r.id),
+  ]);
   const mapaSesiones = new Map(sesiones.map((s) => [s.id, s]));
   contenedor.innerHTML = `
     ${cabecera(r.nombre, { atras: '#/rotaciones' })}
@@ -92,8 +98,13 @@ async function detalle(contenedor, r) {
       <a class="btn btn-primario" href="#/apuntes/nuevo/rotacion/${encodeURIComponent(r.id)}">+ Añadir apunte</a>
       ${listaApuntesHTML(apuntes, { sesiones: mapaSesiones, vacio: 'Todavía no hay apuntes de esta rotación.' })}
 
+      ${seccionTareasHTML(tareas, { titulo: 'Tareas de esta rotación', nuevaHref: `#/tareas/nueva/rotacion/${encodeURIComponent(r.id)}` })}
+
       <button class="btn btn-peligro boton-final" id="borrar" type="button">Borrar rotación</button>
     </main>`;
+
+  // Al marcar una tarea, se vuelve a pintar la ficha (pasa a Hechas o vuelve a Pendientes)
+  activarCasillas(contenedor.querySelector('.bloque-tareas'), () => setTimeout(() => detalle(contenedor, r), 350));
 
   contenedor.querySelector('#borrar').addEventListener('click', async () => {
     const rel = await contarRelacionados(r.id);

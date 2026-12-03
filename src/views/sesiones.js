@@ -10,6 +10,8 @@ import { listarRotaciones, obtenerRotacion } from '../db/rotaciones.js';
 import { apuntesDe } from '../db/apuntes.js';
 import { elegirDia } from './inicio.js';
 import { listaApuntesHTML } from './apuntes.js';
+import { tareasDe } from '../db/tareas.js';
+import { seccionTareasHTML, activarCasillas } from './tareas.js';
 import {
   obtenerSesion, crearSesion, editarSesion, borrarSesion, validarSesion, contarApuntesDeSesion, contarTareasDeSesion,
 } from '../db/sesiones.js';
@@ -38,9 +40,10 @@ function textoHoras(s) {
 }
 
 async function ficha(contenedor, s) {
-  const [apuntes, rotacion] = await Promise.all([
+  const [apuntes, rotacion, tareas] = await Promise.all([
     apuntesDe('sesionId', s.id),
     s.rotacionId ? obtenerRotacion(s.rotacionId) : null,
+    tareasDe('sesionId', s.id),
   ]);
   elegirDia(s.fecha); // al volver al Inicio, se ve el día de la sesión
   const horas = textoHoras(s);
@@ -64,7 +67,12 @@ async function ficha(contenedor, s) {
       <h2 class="seccion">Apuntes de esta sesión${apuntes.length ? ` (${apuntes.length})` : ''}</h2>
       <a class="btn btn-primario" href="#/apuntes/nuevo/sesion/${encodeURIComponent(s.id)}">+ Añadir apunte</a>
       ${listaApuntesHTML(apuntes, { vacio: 'Todavía no hay apuntes de esta sesión.' })}
+
+      ${seccionTareasHTML(tareas, { titulo: 'Tareas de esta sesión', nuevaHref: `#/tareas/nueva/sesion/${encodeURIComponent(s.id)}` })}
     </main>`;
+
+  // Al marcar una tarea, se vuelve a pintar la ficha (pasa a Hechas o vuelve a Pendientes)
+  activarCasillas(contenedor.querySelector('.bloque-tareas'), () => setTimeout(() => ficha(contenedor, s), 350));
 }
 
 async function formulario(contenedor, s, fechaInicial = '') {

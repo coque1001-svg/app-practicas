@@ -85,6 +85,22 @@ export function listaTareasHTML(tareas, { hoy = hoyISO(), n = null, vacio = 'No 
   return `<ul class="lista lista-tareas">${filas.join('')}</ul>`;
 }
 
+/**
+ * Bloque "Tareas" para las fichas de sesión y de rotación: pendientes (por urgencia),
+ * botón para añadir y las hechas plegadas. Va dentro de <div class="bloque-tareas">.
+ */
+export function seccionTareasHTML(tareas, { titulo, nuevaHref, hoy = hoyISO() }) {
+  const pendientes = ordenarPendientes(tareas.filter((t) => t.estado !== 'hecha'), hoy);
+  const hechas = tareas.filter((t) => t.estado === 'hecha');
+  return `
+    <div class="bloque-tareas">
+      <h2 class="seccion">${esc(titulo)}${pendientes.length ? ` (${pendientes.length} pendiente${pendientes.length === 1 ? '' : 's'})` : ''}</h2>
+      <a class="btn" href="${nuevaHref}">+ Añadir tarea</a>
+      ${listaTareasHTML(pendientes, { hoy, vacio: 'No hay tareas pendientes.' })}
+      ${hechas.length ? `<details class="hechas"><summary>Hechas (${hechas.length})</summary>${listaTareasHTML(hechas, { hoy })}</details>` : ''}
+    </div>`;
+}
+
 /** Hace que las casillas de una lista marquen la tarea; después llama a alCambiar(). */
 export function activarCasillas(contenedor, alCambiar) {
   contenedor.addEventListener('change', async (e) => {

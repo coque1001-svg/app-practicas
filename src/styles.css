@@ -458,3 +458,4 @@ fieldset.prioridades legend { font-weight: 600; margin-bottom: 8px; }
 .opcion-prioridad.p-alta input:checked + span { border-color: #dc2626; background: #dc2626; }
 .opcion-prioridad.p-baja input:checked + span { border-color: #6b7280; background: #6b7280; }
 .opcion-prioridad input:focus-visible + span { outline: 3px solid var(--primario); outline-offset: 2px; }
+.bloque-tareas .btn { margin-bottom: 12px; }
