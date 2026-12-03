@@ -11,6 +11,7 @@ import { vistaAjustes } from './views/ajustes.js';
 import { vistaFestivos } from './views/festivos.js';
 import { vistaInicio } from './views/inicio.js';
 import { vistaSesiones } from './views/sesiones.js';
+import { vistaExportarClaude } from './views/exportar-claude.js';
 
 const app = document.querySelector('#app');
 const contenido = document.createElement('div');
@@ -26,6 +27,7 @@ const rutas = {
   ajustes: vistaAjustes,
   festivos: vistaFestivos,
   sesiones: vistaSesiones,
+  'exportar-claude': vistaExportarClaude,
 };
 
 iniciarRouter(contenido, rutas, (modulo) => marcarActivo(barra, modulo));

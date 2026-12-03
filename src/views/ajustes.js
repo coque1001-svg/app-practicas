@@ -54,6 +54,13 @@ export async function vistaAjustes(contenedor) {
       </section>
 
       <section class="tarjeta">
+        <h2>Exportar para Claude</h2>
+        <p class="ayuda">Un texto ordenado con tus rotaciones, sesiones y apuntes para pegarlo en un chat con Claude
+          junto con la guía de prácticas. No sirve como copia de seguridad.</p>
+        <a class="btn btn-primario" href="#/exportar-claude">📝 Exportar para Claude</a>
+      </section>
+
+      <section class="tarjeta">
         <h2>Espacio y protección de datos</h2>
         <div id="espacio"><p class="ayuda">Calculando…</p></div>
         <div id="persistencia"></div>

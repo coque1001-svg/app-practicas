@@ -412,3 +412,9 @@ h2.seccion { font-size: 1.05rem; margin: 26px 0 10px; }
 .buscador { display: grid; gap: 10px; margin-top: 16px; }
 .buscador input, .buscador select { margin: 0; }
 #cuenta { margin: 10px 2px 0; }
+
+/* Exportar para Claude */
+.vista-previa { margin-top: 18px; }
+.vista-previa summary { cursor: pointer; font-weight: 600; padding: 8px 0; }
+.vista-previa textarea { font-family: ui-monospace, Consolas, monospace; font-size: 0.8rem; line-height: 1.4; white-space: pre; }
+#exportar { margin-top: 16px; }
