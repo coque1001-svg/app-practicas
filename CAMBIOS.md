@@ -4,6 +4,12 @@ La app muestra en ⚙️ Ajustes las novedades de las últimas versiones, leída
 Formato: un título `## versión — fecha` por versión (la más nueva arriba) y una línea `- ` por cambio, en lenguaje sencillo.
 La versión de arriba debe coincidir con la de `package.json` (lo comprueba un test).
 
+## 0.5.0 — 2026-12-03
+- Exportar para Claude (en ⚙️ Ajustes): un texto ordenado por rotación → sesiones → apuntes para pegarlo en un chat con Claude junto con la guía de prácticas. Botones Copiar y Compartir.
+- En la pestaña Apuntes, «Exportar estos apuntes para Claude» exporta solo los que tengas buscados o filtrados.
+- El nombre del tutor/a no se incluye salvo que marques la casilla.
+- Horas más fáciles: los dos puntos se ponen solos mientras escribes (0830 → 08:30).
+
 ## 0.4.0 — 2026-12-03
 - Nueva pestaña Apuntes (sustituye a Aprendizajes): guarda lo que aprendes con título, texto y fecha, ligado a una sesión y/o una rotación.
 - Al tocar una sesión en el calendario se abre su ficha con sus apuntes y el botón «+ Añadir apunte».
