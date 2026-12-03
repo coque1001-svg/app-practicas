@@ -229,8 +229,13 @@ async function formulario(contenedor, a, inicial = {}) {
         <input id="titulo" name="titulo" required maxlength="160" value="${esc(valores.titulo)}" placeholder="Ej.: Cálculo de osmolaridad" autocomplete="off">
 
         <label for="texto">Apunte</label>
-        <textarea id="texto" name="texto" class="texto-largo" maxlength="20000" placeholder="Lo que quieras guardar…">${esc(valores.texto)}</textarea>
-        <p class="aviso aviso-mini">⚠️ ${AVISO_PACIENTES}</p>
+        <textarea id="texto" name="texto" class="texto-largo" maxlength="200000" placeholder="Lo que quieras guardar…">${esc(valores.texto)}</textarea>
+        <div class="herramientas-texto">
+          <button class="btn" id="btn-pdf" type="button">📄 Texto desde un PDF</button>
+          <input type="file" id="archivo-pdf" accept="application/pdf,.pdf" hidden>
+        </div>
+        <p class="ayuda" id="estado-pdf" role="status"></p>
+        <p class="aviso aviso-mini">⚠️ ${AVISO_PACIENTES} Tampoco importes documentos que los contengan.</p>
 
         <label for="fecha">Fecha <span class="obligatorio">*</span></label>
         <input id="fecha" name="fecha" type="date" value="${esc(valores.fecha)}">
@@ -258,6 +263,7 @@ async function formulario(contenedor, a, inicial = {}) {
   const cajaError = contenedor.querySelector('#error');
   const selSesion = form.querySelector('#sesionId');
   const selRotacion = form.querySelector('#rotacionId');
+  prepararImportarPDF(form);
 
   // Al elegir una sesión se propone su rotación y, si es un apunte nuevo, su fecha (se pueden cambiar)
   selSesion.addEventListener('change', () => {
@@ -288,6 +294,48 @@ async function formulario(contenedor, a, inicial = {}) {
     } catch (e) {
       cajaError.textContent = e.message || 'No se ha podido guardar.';
       cajaError.hidden = false;
+    }
+  });
+}
+
+/**
+ * Botón "Texto desde un PDF": saca el texto del PDF (en el móvil) y lo añade al apunte para revisarlo.
+ * El archivo no se guarda: solo el texto que quede en el cuadro al pulsar Guardar.
+ */
+function prepararImportarPDF(form) {
+  const boton = form.querySelector('#btn-pdf');
+  const input = form.querySelector('#archivo-pdf');
+  const estado = form.querySelector('#estado-pdf');
+  const cajaTexto = form.querySelector('#texto');
+  const cajaTitulo = form.querySelector('#titulo');
+
+  boton.addEventListener('click', () => input.click());
+  input.addEventListener('change', async () => {
+    const archivo = input.files?.[0];
+    input.value = ''; // permite volver a elegir el mismo archivo
+    if (!archivo) return;
+    boton.disabled = true;
+    estado.textContent = 'Preparando el lector de PDF… (la primera vez tarda un poco)';
+    try {
+      const { extraerTextoPDF } = await import('../export/importar-pdf.js');
+      const { texto, paginas, escaneado } = await extraerTextoPDF(archivo, (n, total) => {
+        estado.textContent = `Leyendo página ${n} de ${total}…`;
+      });
+      if (escaneado) {
+        estado.textContent =
+          'Este PDF no tiene texto que se pueda leer (parece escaneado o una foto). Prueba a sacar el texto con Google Lens y pégalo aquí.';
+        return;
+      }
+      cajaTexto.value = cajaTexto.value.trim() ? `${cajaTexto.value.trim()}
+
+${texto}` : texto;
+      if (!cajaTitulo.value.trim()) cajaTitulo.value = archivo.name.replace(/.pdf$/i, '').replace(/[_-]+/g, ' ').trim().slice(0, 160);
+      estado.textContent = `✅ Texto de ${paginas} página(s) añadido (${texto.length.toLocaleString('es-ES')} caracteres). Revísalo y quita lo que no necesites antes de guardar.`;
+      cajaTexto.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    } catch (e) {
+      estado.textContent = `⚠️ ${e.message || 'No se ha podido leer el PDF.'}`;
+    } finally {
+      boton.disabled = false;
     }
   });
 }

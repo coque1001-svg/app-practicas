@@ -11,7 +11,8 @@
     "iconos": "node scripts/generar-iconos.mjs"
   },
   "dependencies": {
-    "dexie": "^4.4.7"
+    "dexie": "^4.4.7",
+    "pdfjs-dist": "^6.5.438"
   },
   "devDependencies": {
     "fake-indexeddb": "^6.2.8",

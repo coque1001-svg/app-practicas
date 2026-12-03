@@ -418,3 +418,8 @@ h2.seccion { font-size: 1.05rem; margin: 26px 0 10px; }
 .vista-previa summary { cursor: pointer; font-weight: 600; padding: 8px 0; }
 .vista-previa textarea { font-family: ui-monospace, Consolas, monospace; font-size: 0.8rem; line-height: 1.4; white-space: pre; }
 #exportar { margin-top: 16px; }
+
+/* Herramientas bajo el texto del apunte (PDF, pegar) */
+.herramientas-texto { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-top: 10px; }
+.herramientas-texto .btn { margin: 0; min-height: 48px; font-size: 0.95rem; }
+#estado-pdf:empty { display: none; }

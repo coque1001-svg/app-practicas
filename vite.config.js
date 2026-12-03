@@ -40,6 +40,16 @@ export default defineConfig({
       workbox: {
         // Guarda en caché solo la propia app (pocos cientos de KB)
         globPatterns: ['**/*.{js,css,html,png,svg,webmanifest}'],
+        // pdf.js (~1,8 MB) NO se descarga al instalar/abrir la app: solo la primera vez que
+        // se importa un PDF. Desde entonces queda guardado y funciona sin conexión.
+        globIgnores: ['**/pdf.min-*.js', '**/pdf.worker.min-*'],
+        runtimeCaching: [
+          {
+            urlPattern: /\/assets\/pdf(\.worker)?\.min-[^/]+\.m?js$/,
+            handler: 'CacheFirst',
+            options: { cacheName: 'pdfjs', expiration: { maxEntries: 4 } },
+          },
+        ],
       },
     }),
   ],
