@@ -1,7 +1,7 @@
 // "Exportar para Claude": convierte rotaciones, sesiones y apuntes en un texto Markdown
 // ordenado (rotación → sesiones → apuntes) para pegarlo en un chat junto con la guía de prácticas.
 // Se genera al momento; no se guarda nada. Funciones puras (sin base de datos), probadas con tests.
-import { fechaLegible, TIPOS_ROTACION } from '../db/modelo.js';
+import { fechaLegible, TIPOS_ROTACION, PRIORIDADES } from '../db/modelo.js';
 
 const porFechaHora = (a, b) =>
   (a.fecha || '').localeCompare(b.fecha || '') || (a.horaInicio || '').localeCompare(b.horaInicio || '');
@@ -37,7 +37,7 @@ function periodoDe(r) {
  *   incluirGenerales: sesiones sin rotación y apuntes sin clasificar
  * Un apunte entra si es de una rotación elegida, de una sesión que entra, o (si incluirGenerales) no tiene ninguna.
  */
-export function seleccionar({ rotaciones, sesiones, apuntes }, { rotacionIds = null, incluirGenerales = true } = {}) {
+export function seleccionar({ rotaciones, sesiones, apuntes, tareas = [] }, { rotacionIds = null, incluirGenerales = true } = {}) {
   const rotElegidas = rotaciones.filter((r) => !rotacionIds || rotacionIds.includes(r.id));
   const idsRot = new Set(rotElegidas.map((r) => r.id));
   const sesElegidas = sesiones.filter((s) => (s.rotacionId && idsRot.has(s.rotacionId)) || (!s.rotacionId && incluirGenerales));
@@ -48,7 +48,15 @@ export function seleccionar({ rotaciones, sesiones, apuntes }, { rotacionIds = n
       (a.sesionId && idsSes.has(a.sesionId)) ||
       (!a.rotacionId && !a.sesionId && incluirGenerales),
   );
-  return { rotaciones: rotElegidas, sesiones: sesElegidas, apuntes: apElegidos };
+  // Tareas: solo pendientes, con el mismo criterio que los apuntes
+  const taElegidas = tareas.filter(
+    (t) =>
+      t.estado !== 'hecha' &&
+      ((t.rotacionId && idsRot.has(t.rotacionId)) ||
+        (t.sesionId && idsSes.has(t.sesionId)) ||
+        (!t.rotacionId && !t.sesionId && incluirGenerales)),
+  );
+  return { rotaciones: rotElegidas, sesiones: sesElegidas, apuntes: apElegidos, tareas: taElegidas };
 }
 
 /**
@@ -58,7 +66,7 @@ export function seleccionar({ rotaciones, sesiones, apuntes }, { rotacionIds = n
  *   fecha:          fecha de la exportación (Date)
  */
 export function generarMarkdown(
-  { rotaciones = [], sesiones = [], apuntes = [] },
+  { rotaciones = [], sesiones = [], apuntes = [], tareas = [] },
   { incluirTutor = false, soloConApuntes = false, fecha = new Date(), descripcion = '' } = {},
 ) {
   const rotPorId = new Map(rotaciones.map((r) => [r.id, r]));
@@ -151,6 +159,24 @@ export function generarMarkdown(
     secciones.push(['## Apuntes sin clasificar', '', ...sueltos.map((a) => bloqueApunte(a, 3))].join('\n'));
   }
 
+  // 4) Tareas pendientes (solo si se pasan): por fecha límite, sin fecha al final
+  const pendientes = tareas
+    .filter((t) => t.estado !== 'hecha')
+    .sort((a, b) => (a.fechaLimite || '9999').localeCompare(b.fechaLimite || '9999'));
+  if (pendientes.length) {
+    const lineas = pendientes.map((t) => {
+      const datos = [`Prioridad: ${PRIORIDADES[t.prioridad] ?? PRIORIDADES.normal}`];
+      if (t.fechaLimite) datos.push(`Fecha límite: ${fechaLegible(t.fechaLimite)}`);
+      const s = t.sesionId && sesPorId.get(t.sesionId);
+      const r = t.rotacionId && rotPorId.get(t.rotacionId);
+      if (s) datos.push(`Sesión: ${enLinea(s.titulo)}`);
+      if (r) datos.push(`Rotación: ${enLinea(r.nombre)}`);
+      const notas = t.notas ? `\n  Notas: ${enLinea(t.notas)}` : '';
+      return `- [ ] **${enLinea(t.titulo)}** — ${datos.join(' · ')}${notas}`;
+    });
+    secciones.push(['## Tareas pendientes', '', ...lineas, ''].join('\n'));
+  }
+
   const nRot = secciones.filter((s) => s.startsWith('## Rotación:')).length;
   const cabecera = [
     `# Mis prácticas — exportado el ${fechaLegible(isoLocal(fecha))}`,
@@ -159,7 +185,7 @@ export function generarMarkdown(
     '> Cada apunte indica su fecha y a qué sesión y rotación pertenece.',
     ...(descripcion ? [`> Contenido: ${enLinea(descripcion)}.`] : []),
     '',
-    `Resumen: ${nRot} rotaciones · ${nSesiones} sesiones de formación · ${apuntes.length} apuntes.`,
+    `Resumen: ${nRot} rotaciones · ${nSesiones} sesiones de formación · ${apuntes.length} apuntes${pendientes.length ? ` · ${pendientes.length} ${pendientes.length === 1 ? 'tarea pendiente' : 'tareas pendientes'}` : ''}.`,
     '',
   ].join('\n');
 

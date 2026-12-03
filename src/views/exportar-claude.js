@@ -6,6 +6,7 @@ import { cabecera, esc, toast, AVISO_PACIENTES } from '../ui/comun.js';
 import { listarRotaciones } from '../db/rotaciones.js';
 import { listarSesiones } from '../db/sesiones.js';
 import { listarApuntes } from '../db/apuntes.js';
+import { listarTareas } from '../db/tareas.js';
 import { generarMarkdown, seleccionar } from '../export/para-claude.js';
 import { compartirArchivo, hoyISO } from '../export/compartir.js';
 
@@ -18,8 +19,8 @@ export function exportarApuntesElegidos(ids, descripcion) {
 }
 
 export async function vistaExportarClaude(contenedor, partes) {
-  const [rotaciones, sesiones, apuntes] = await Promise.all([listarRotaciones(), listarSesiones(), listarApuntes()]);
-  const todo = { rotaciones, sesiones, apuntes };
+  const [rotaciones, sesiones, apuntes, tareas] = await Promise.all([listarRotaciones(), listarSesiones(), listarApuntes(), listarTareas()]);
+  const todo = { rotaciones, sesiones, apuntes, tareas };
   const modoApuntes = partes[0] === 'apuntes' && encargo;
   const volver = modoApuntes ? '#/apuntes' : '#/ajustes';
 
@@ -45,6 +46,7 @@ export async function vistaExportarClaude(contenedor, partes) {
                <label class="casilla"><input type="checkbox" name="generales" checked> Sesiones sin rotación y apuntes sin clasificar</label>
                <label class="casilla"><input type="checkbox" name="soloConApuntes"> Omitir las sesiones que no tienen apuntes</label>`
         }
+        ${modoApuntes ? '' : '<label class="casilla"><input type="checkbox" name="tareas"> Incluir las tareas pendientes</label>'}
         <label class="casilla"><input type="checkbox" name="tutor"> Incluir el nombre del tutor/a</label>
       </form>
 
@@ -73,6 +75,7 @@ export async function vistaExportarClaude(contenedor, partes) {
     } else {
       const rotacionIds = [...form.querySelectorAll('[name=rot]:checked')].map((i) => i.value);
       datos = seleccionar(todo, { rotacionIds, incluirGenerales: marcado('generales') });
+      if (!marcado('tareas')) datos.tareas = []; // por defecto, sin tareas
       if (rotacionIds.length < rotaciones.length) descripcion = `rotaciones elegidas: ${datos.rotaciones.map((r) => r.nombre).join(', ') || 'ninguna'}`;
     }
     markdown = generarMarkdown(datos, {
