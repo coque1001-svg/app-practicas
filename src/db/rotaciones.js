@@ -86,12 +86,16 @@ export async function contarRelacionados(id) {
   return { horas, tareas, aprendizajes, total: horas + tareas + aprendizajes };
 }
 
-/** Borra la rotación y lo que dependa de ella, todo o nada. */
+/**
+ * Borra la rotación y lo que dependa de ella, todo o nada.
+ * Las sesiones de formación no se borran: solo dejan de estar ligadas a la rotación.
+ */
 export function borrarRotacion(id) {
-  return db.transaction('rw', db.rotaciones, db.horas, db.tareas, db.aprendizajes, async () => {
+  return db.transaction('rw', [db.rotaciones, db.horas, db.tareas, db.aprendizajes, db.eventos], async () => {
     await db.horas.where('rotacionId').equals(id).delete();
     await db.tareas.where('rotacionId').equals(id).delete();
     await db.aprendizajes.where('rotacionId').equals(id).delete();
+    await db.eventos.where('rotacionId').equals(id).modify({ rotacionId: null });
     await db.rotaciones.delete(id);
   });
 }

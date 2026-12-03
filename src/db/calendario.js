@@ -47,10 +47,10 @@ export function horarioEnFecha(rotacion, fecha) {
 
 /**
  * Todo lo de un día:
- * { fecha, finDeSemana, festivo, troncal: [...], rotacion: [...], bloques: [...ordenados por hora] }
- * Los fines de semana y los festivos no tienen bloques de rotación.
+ * { fecha, finDeSemana, festivo, troncal: [...], rotacion: [...], bloques: [...ordenados por hora], sesiones: [...] }
+ * Los fines de semana y los festivos no tienen bloques de rotación (las sesiones sí se muestran).
  */
-export function agendaDelDia(fecha, rotaciones, festivos) {
+export function agendaDelDia(fecha, rotaciones, festivos, sesiones = []) {
   const finDeSemana = esFinDeSemana(fecha);
   const festivo = festivoDe(fecha, festivos);
   const bloques = [];
@@ -68,6 +68,9 @@ export function agendaDelDia(fecha, rotaciones, festivos) {
     bloques,
     troncal: bloques.filter((b) => b.rotacion.tipo === 'troncal'),
     rotacion: bloques.filter((b) => b.rotacion.tipo !== 'troncal'),
+    sesiones: sesiones
+      .filter((s) => s.fecha === fecha)
+      .sort((a, b) => (a.horaInicio || '99').localeCompare(b.horaInicio || '99') || a.titulo.localeCompare(b.titulo)),
   };
 }
 

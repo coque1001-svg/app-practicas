@@ -1,8 +1,9 @@
-// Pantalla de Inicio: calendario mensual con rotaciones y festivos, y la lista del día elegido.
+// Pantalla de Inicio: calendario mensual con rotaciones, festivos y sesiones, y la lista del día elegido.
 import { cabecera, esc } from '../ui/comun.js';
 import { hoyISO } from '../export/compartir.js';
 import { listarRotaciones } from '../db/rotaciones.js';
 import { listarFestivos } from '../db/festivos.js';
+import { listarSesiones } from '../db/sesiones.js';
 import { semanasDelMes, agendaDelDia, coloresRotaciones } from '../db/calendario.js';
 
 const NUM_COLORES = 6; // colores para las rotaciones (ver styles.css: .c0 … .c5)
@@ -14,6 +15,11 @@ const DIAS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 let estado = null;
 
 const mesDe = (fecha) => ({ anio: Number(fecha.slice(0, 4)), mes: Number(fecha.slice(5, 7)) });
+
+/** Deja elegido un día (p. ej. al guardar una sesión, para volver a él). */
+export function elegirDia(fecha) {
+  if (fecha) estado = { ...mesDe(fecha), seleccion: fecha };
+}
 
 function nombreMes({ anio, mes }) {
   const t = new Intl.DateTimeFormat('es-ES', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(Date.UTC(anio, mes - 1, 1)));
@@ -30,34 +36,32 @@ export async function vistaInicio(contenedor) {
   const hoy = hoyISO();
   if (!estado) estado = { ...mesDe(hoy), seleccion: hoy };
 
-  const [rotaciones, festivos] = await Promise.all([listarRotaciones(), listarFestivos()]);
+  const [rotaciones, festivos, sesiones] = await Promise.all([listarRotaciones(), listarFestivos(), listarSesiones()]);
   const colores = coloresRotaciones(rotaciones, NUM_COLORES);
   const claseColor = (r) => (r.tipo === 'troncal' ? 'troncal' : `c${colores.get(r.id) ?? 0}`);
+  const franja = (bloques) => (bloques.length ? `<span class="franja ${claseColor(bloques[0].rotacion)}"></span>` : '<span class="franja"></span>');
+
+  function casilla(fecha, enElMes) {
+    if (!fecha) return '<div class="cal-vacio"></div>';
+    const dia = agendaDelDia(fecha, rotaciones, festivos, sesiones);
+    for (const b of dia.bloques) enElMes.set(b.rotacion.id, b.rotacion);
+    const clases = ['cal-dia'];
+    if (fecha === hoy) clases.push('hoy');
+    if (fecha === estado.seleccion) clases.push('elegido');
+    if (dia.festivo) clases.push('festivo');
+    if (dia.finDeSemana) clases.push('finde');
+    const n = dia.sesiones.length;
+    const marca = n ? `<span class="marca-sesion" aria-hidden="true">${n}</span>` : '';
+    const etiqueta = nombreDia(fecha) + (n ? `, ${n} ${n === 1 ? 'sesión' : 'sesiones'} de formación` : '');
+    return `<button type="button" class="${clases.join(' ')}" data-fecha="${fecha}" aria-label="${esc(etiqueta)}">
+        <span class="num">${Number(fecha.slice(8))}</span>${marca}${franja(dia.troncal)}${franja(dia.rotacion)}
+      </button>`;
+  }
 
   function pintar() {
-    const semanas = semanasDelMes(estado.anio, estado.mes);
     const enElMes = new Map(); // rotaciones que salen este mes (para la leyenda)
-
-    const filas = semanas
-      .map((semana) => {
-        const celdas = semana
-          .map((fecha) => {
-            if (!fecha) return '<div class="cal-vacio"></div>';
-            const dia = agendaDelDia(fecha, rotaciones, festivos);
-            for (const b of dia.bloques) enElMes.set(b.rotacion.id, b.rotacion);
-            const franja = (bloques) => (bloques.length ? `<span class="franja ${claseColor(bloques[0].rotacion)}"></span>` : '<span class="franja"></span>');
-            const clases = ['cal-dia'];
-            if (fecha === hoy) clases.push('hoy');
-            if (fecha === estado.seleccion) clases.push('elegido');
-            if (dia.festivo) clases.push('festivo');
-            if (dia.finDeSemana) clases.push('finde');
-            return `<button type="button" class="${clases.join(' ')}" data-fecha="${fecha}" aria-label="${esc(nombreDia(fecha))}">
-              <span class="num">${Number(fecha.slice(8))}</span>${franja(dia.troncal)}${franja(dia.rotacion)}
-            </button>`;
-          })
-          .join('');
-        return `<div class="cal-semana">${celdas}</div>`;
-      })
+    const filas = semanasDelMes(estado.anio, estado.mes)
+      .map((semana) => `<div class="cal-semana">${semana.map((f) => casilla(f, enElMes)).join('')}</div>`)
       .join('');
 
     const leyenda = [...enElMes.values()]
@@ -78,7 +82,7 @@ export async function vistaInicio(contenedor) {
           ${filas}
           ${leyenda ? `<div class="leyenda">${leyenda}</div>` : ''}
         </section>
-        ${panelDia(agendaDelDia(estado.seleccion, rotaciones, festivos), hoy, claseColor)}
+        ${panelDia(agendaDelDia(estado.seleccion, rotaciones, festivos, sesiones), hoy, claseColor, rotaciones)}
         <a class="btn" href="#/festivos">🎉 Festivos y días sin prácticas</a>
       </main>`;
   }
@@ -108,28 +112,52 @@ export async function vistaInicio(contenedor) {
   pintar();
 }
 
-/** Lista de lo que hay el día elegido. */
-function panelDia(dia, hoy, claseColor) {
-  const elementos = [];
+/** Lista de lo que hay el día elegido: rotaciones y sesiones, ordenadas por hora. */
+function panelDia(dia, hoy, claseColor, rotaciones) {
+  const elementos = []; // { orden: hora para ordenar, html }
   if (dia.festivo) {
-    elementos.push(`<li><a href="#/festivos/${encodeURIComponent(dia.festivo.id)}">
-      <span class="hora">Todo el día</span><span>🎉 ${esc(dia.festivo.nombre || 'Sin prácticas')}</span></a></li>`);
+    elementos.push({
+      orden: '',
+      html: `<li><a href="#/festivos/${encodeURIComponent(dia.festivo.id)}">
+        <span class="hora">Todo el día</span><span>🎉 ${esc(dia.festivo.nombre || 'Sin prácticas')}</span></a></li>`,
+    });
   } else if (dia.finDeSemana) {
-    elementos.push('<li class="nada">Fin de semana: sin prácticas</li>');
+    elementos.push({ orden: '', html: '<li class="nada">Fin de semana: sin prácticas</li>' });
   }
+
   for (const b of dia.bloques) {
     const horas = b.horaInicio ? `${b.horaInicio}–${b.horaFin}` : 'Sin horario';
     const icono = b.rotacion.tipo === 'troncal' ? '🏛️' : '🏥';
-    elementos.push(`<li><a href="#/rotaciones/${encodeURIComponent(b.rotacion.id)}">
-      <span class="hora">${horas}</span><span class="muestra ${claseColor(b.rotacion)}"></span><span>${icono} ${esc(b.rotacion.nombre)}</span></a></li>`);
+    elementos.push({
+      orden: b.horaInicio || '99',
+      html: `<li><a href="#/rotaciones/${encodeURIComponent(b.rotacion.id)}">
+        <span class="hora">${horas}</span><span class="muestra ${claseColor(b.rotacion)}"></span>
+        <span>${icono} ${esc(b.rotacion.nombre)}</span></a></li>`,
+    });
   }
-  if (!elementos.length) elementos.push('<li class="nada">Nada este día</li>');
+
+  const nombreRotacion = (id) => rotaciones.find((r) => r.id === id)?.nombre;
+  for (const s of dia.sesiones) {
+    const horas = s.horaInicio ? (s.horaFin ? `${s.horaInicio}–${s.horaFin}` : s.horaInicio) : 'Sin hora';
+    const detalle = [s.lugar, nombreRotacion(s.rotacionId)].filter(Boolean).map(esc).join(' · ');
+    elementos.push({
+      orden: s.horaInicio || '99',
+      html: `<li class="es-sesion"><a href="#/sesiones/${encodeURIComponent(s.id)}">
+        <span class="hora">${horas}</span><span class="muestra sesion"></span>
+        <span>🎓 <strong>${esc(s.titulo)}</strong>${detalle ? `<br><small>${detalle}</small>` : ''}</span></a></li>`,
+    });
+  }
+
+  // Por hora; lo que no tiene hora, al final; a igual hora, se respeta el orden de arriba
+  const lista = elementos.map((e, i) => ({ ...e, i })).sort((a, b) => a.orden.localeCompare(b.orden) || a.i - b.i);
+  const html = lista.length ? lista.map((e) => e.html).join('') : '<li class="nada">Nada este día</li>';
 
   return `<section class="panel-dia tarjeta">
       <div class="panel-titulo">
         <h2>${esc(nombreDia(dia.fecha))}</h2>
         ${dia.fecha !== hoy ? '<button type="button" class="btn-hoy" data-hoy>Hoy</button>' : ''}
       </div>
-      <ul class="agenda">${elementos.join('')}</ul>
+      <ul class="agenda">${html}</ul>
+      <a class="btn btn-sesion" href="#/sesiones/nueva/${dia.fecha}">🎓 Añadir sesión de formación</a>
     </section>`;
 }

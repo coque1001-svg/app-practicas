@@ -23,3 +23,7 @@ Registro breve de por qué se eligió cada cosa. Lo principal está en `CLAUDE.m
 | 2026-12-03 | Dos franjas por día: arriba la troncal (siempre su color), abajo la rotación del momento; festivos en gris y tachados; fines de semana sin franjas | Se ve de un vistazo el caso real (troncal + rotación) sin texto dentro de las casillas. |
 | 2026-12-03 | Colores de rotación asignados por orden de fecha de inicio (6 colores que se repiten); no se guardan | Rotaciones seguidas siempre tienen colores distintos y no hay un dato más que mantener. |
 | 2026-12-03 | Lógica del calendario separada de la pantalla (`src/db/calendario.js`) | Se puede probar con tests sin navegador. |
+| 2026-12-03 | Sesiones de formación en la tabla `eventos` (título, fecha, horas opcionales, lugar, rotación opcional, notas); se crean desde el día elegido en el Inicio | Encaja con el calendario y la tabla ya existía en la v2, sin nueva migración. |
+| 2026-12-03 | Días con sesiones marcados con un punto rojo junto al número (elegida entre punto, aviso con número y birrete) | Discreto y visible; el detalle está en la lista del día. Se puede cambiar más adelante. |
+| 2026-12-03 | Al borrar una rotación, sus sesiones se conservan como sesiones generales (`rotacionId = null`) | Una sesión a la que asististe sigue siendo válida aunque borres la rotación. |
+| 2026-12-03 | Festivos, sábados y domingos en gris, sin tachar | Preferencia del usuario. |

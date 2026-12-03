@@ -40,6 +40,10 @@ async function rellenar() {
     registroNuevo({ desde: '2026-12-22', hasta: '2027-01-03', nombre: 'Navidad' }),
     registroNuevo({ desde: '2026-12-08', hasta: '2026-12-08', nombre: '' }),
   ]);
+  await db.eventos.bulkAdd([
+    registroNuevo({ titulo: 'Sesión «general» 🎓', fecha: '2026-10-15', horaInicio: '13:00', horaFin: '14:00', lugar: 'Aula 2', rotacionId: null, notas: 'Línea 1\nLínea 2' }),
+    registroNuevo({ titulo: 'Sesión de la rotación', fecha: '2026-10-16', horaInicio: '', horaFin: '', lugar: '', rotacionId: r1.id, notas: '' }),
+  ]);
 }
 
 beforeEach(borrarTodo);
@@ -69,7 +73,7 @@ describe('Copia de seguridad', () => {
     expect(copia.app).toBe('mis-practicas');
     expect(copia.formatVersion).toBe(FORMAT_VERSION);
     expect(copia.modulos).toEqual(MODULOS);
-    expect(resumenCopia(leerCopia(JSON.stringify(copia)))).toEqual({ rotaciones: 2, horas: 2, tareas: 2, aprendizajes: 2, festivos: 2 });
+    expect(resumenCopia(leerCopia(JSON.stringify(copia)))).toEqual({ rotaciones: 2, horas: 2, tareas: 2, aprendizajes: 2, festivos: 2, eventos: 2 });
   });
 
   it('exportar un solo módulo e importarlo no toca los demás', async () => {

@@ -308,9 +308,9 @@ form .btn-primario { margin-top: 18px; }
 }
 /* Franjas: sin huecos entre días, para que se vean continuas */
 .cal-dia .franja { height: 6px; background: var(--color, transparent); }
-.cal-dia.finde .num { color: var(--texto-suave); }
-.cal-dia.festivo { background: var(--festivo-fondo); }
-.cal-dia.festivo .num { color: var(--texto-suave); text-decoration: line-through; }
+/* Días sin prácticas (festivos, sábados y domingos): fondo gris, sin tachar */
+.cal-dia.finde, .cal-dia.festivo { background: var(--festivo-fondo); }
+.cal-dia.finde .num, .cal-dia.festivo .num { color: var(--texto-suave); }
 .cal-dia.hoy .num { box-shadow: inset 0 0 0 2px var(--primario); font-weight: 700; }
 .cal-dia.elegido .num { background: var(--primario); color: var(--primario-texto); font-weight: 700; text-decoration: none; }
 
@@ -337,3 +337,28 @@ form .btn-primario { margin-top: 18px; }
 .agenda a { display: flex; align-items: center; gap: 10px; min-height: 48px; color: inherit; text-decoration: none; }
 .agenda .hora { min-width: 96px; font-variant-numeric: tabular-nums; font-weight: 600; font-size: 0.92rem; }
 .agenda .nada { color: var(--texto-suave); padding: 12px 0; }
+
+/* ---------- Sesiones de formación ---------- */
+:root { --sesion: #dc2626; }
+@media (prefers-color-scheme: dark) { :root { --sesion: #f87171; } }
+.sesion { --color: var(--sesion); }
+.cal-dia { position: relative; }
+
+/* Día con sesiones: punto rojo junto al número */
+.cal-dia .marca-sesion {
+  position: absolute;
+  top: 6px;
+  right: calc(50% - 22px);
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--sesion);
+  box-shadow: 0 0 0 2px var(--superficie);
+  font-size: 0; /* el número no se ve; el lector de pantalla lo dice en la etiqueta del día */
+}
+
+/* Lista del día */
+.agenda .es-sesion a { align-items: flex-start; padding: 10px 0; }
+.agenda .es-sesion .hora, .agenda .es-sesion .muestra { margin-top: 3px; }
+.agenda small { color: var(--texto-suave); }
+.btn-sesion { margin: 12px 0 0; border-color: var(--sesion); color: var(--sesion); }
