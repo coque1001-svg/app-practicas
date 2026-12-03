@@ -4,6 +4,15 @@ La app muestra en ⚙️ Ajustes las novedades de las últimas versiones, leída
 Formato: un título `## versión — fecha` por versión (la más nueva arriba) y una línea `- ` por cambio, en lenguaje sencillo.
 La versión de arriba debe coincidir con la de `package.json` (lo comprueba un test).
 
+## 0.7.0 — 2026-12-03
+- Nueva pestaña Tareas: con fecha límite, prioridad (alta, normal, baja), sesión y rotación. Se marcan como hechas con un toque.
+- Avisos según la prioridad: alta 7 días antes, normal 3 días antes, baja el mismo día. Las vencidas siempre avisan.
+- En el Inicio: aviso con las tareas que necesitan atención, cuadrado naranja en los días con tareas y botón «Añadir tarea para este día». Contador rojo en la pestaña Tareas.
+- Las fichas de sesión y de rotación muestran sus tareas y el botón «+ Añadir tarea».
+- Exportar para Claude: casilla para incluir las tareas pendientes (desmarcada por defecto).
+- Al borrar una sesión o una rotación, sus tareas ya no se borran: quedan sin clasificar.
+- Los avisos salen dentro de la app, no como notificaciones del móvil.
+
 ## 0.6.0 — 2026-12-03
 - Texto desde un PDF: en un apunte, pulsa «📄 Texto desde un PDF» y la app saca su texto (dentro del móvil) para revisarlo y guardarlo. El PDF no se guarda.
 - Botón «📋 Pegar» en los apuntes y guía para pasar a texto apuntes a mano, fotos o pizarras con Google Lens (Android) o Texto en vivo (iPhone).
