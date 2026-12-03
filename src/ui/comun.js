@@ -1,5 +1,5 @@
 // Piezas de interfaz reutilizables en todas las pantallas
-import { normalizarHora } from '../db/modelo.js';
+import { normalizarHora, mascaraHora } from '../db/modelo.js';
 
 /**
  * Convierte texto en HTML seguro (evita que un texto con < o > rompa la página
@@ -61,17 +61,22 @@ export function campoHora({ name, id = '', value = '' }) {
 }
 
 // Comportamiento de todos los campos de hora de la app (se activa una sola vez)
+// Mientras se escribe: los ":" se ponen solos ("0830" → "08:30", "8" → "08:")
 document.addEventListener('input', (e) => {
   const campo = e.target.closest?.('.campo-hora');
   if (!campo) return;
-  const limpio = campo.value.replace(/[^\d:]/g, ''); // solo cifras y ":"
-  if (limpio !== campo.value) campo.value = limpio;
+  const borrando = String(e.inputType || '').startsWith('delete');
+  const nuevo = mascaraHora(campo.value, borrando);
+  if (nuevo !== campo.value) campo.value = nuevo;
   campo.classList.remove('hora-mal');
 });
+// Al salir del campo: se completa ("08:" → "08:00") o se marca en rojo si no es una hora
 document.addEventListener('focusout', (e) => {
   const campo = e.target.closest?.('.campo-hora');
   if (!campo) return;
-  const hora = normalizarHora(campo.value);
+  const valor = campo.value.replace(/:$/, ''); // "08:" cuenta como "08" → 08:00
+  const incompleta = /^\d\d:\d$/.test(valor); // "08:3": falta una cifra de los minutos
+  const hora = incompleta ? null : normalizarHora(valor);
   if (hora === null) campo.classList.add('hora-mal');
   else campo.value = hora;
 });

@@ -93,6 +93,22 @@ export function normalizarHora(valor) {
   return `${h.padStart(2, '0')}:${m}`;
 }
 
+/**
+ * Formatea una hora MIENTRAS se escribe con el teclado numérico (que no tiene ":").
+ *   "0" → "0" · "08" → "08:" · "083" → "08:3" · "0830" → "08:30"
+ *   Si empieza por 3-9 se entiende la hora de una cifra: "8" → "08:" · "830" → "08:30"
+ * borrando = true cuando se pulsa la tecla de borrar: no se vuelve a añadir el ":" final
+ * (si no, "08:" no se podría borrar nunca).
+ */
+export function mascaraHora(valor, borrando = false) {
+  let cifras = String(valor ?? '').replace(/\D/g, '');
+  if (/^[3-9]/.test(cifras)) cifras = `0${cifras}`;
+  cifras = cifras.slice(0, 4);
+  if (cifras.length < 2) return cifras;
+  if (cifras.length === 2) return borrando ? cifras : `${cifras}:`;
+  return `${cifras.slice(0, 2)}:${cifras.slice(2)}`;
+}
+
 /** Suma (o resta) días a una fecha "AAAA-MM-DD" y devuelve otra en el mismo formato. */
 export function sumarDias(iso, dias) {
   const [a, m, d] = iso.split('-').map(Number);
