@@ -2,6 +2,9 @@
 import { cabecera, esc, toast, campoHora, AVISO_PACIENTES } from '../ui/comun.js';
 import { fechaLegible, sumarDias, TIPOS_ROTACION } from '../db/modelo.js';
 import { ir } from '../router.js';
+import { apuntesDe } from '../db/apuntes.js';
+import { listarSesiones } from '../db/sesiones.js';
+import { listaApuntesHTML } from './apuntes.js';
 import {
   listarRotaciones,
   obtenerRotacion,
@@ -64,8 +67,10 @@ async function lista(contenedor) {
     </main>`;
 }
 
-function detalle(contenedor, r) {
+async function detalle(contenedor, r) {
   const fila = (etiqueta, valor) => (valor ? `<dt>${etiqueta}</dt><dd>${esc(valor)}</dd>` : '');
+  const [apuntes, sesiones] = await Promise.all([apuntesDe('rotacionId', r.id), listarSesiones()]);
+  const mapaSesiones = new Map(sesiones.map((s) => [s.id, s]));
   contenedor.innerHTML = `
     ${cabecera(r.nombre, { atras: '#/rotaciones' })}
     <main>
@@ -80,9 +85,14 @@ function detalle(contenedor, r) {
           ${fila('Tutor/a', r.tutor)}
           ${fila('Notas', r.notas)}
         </dl>
+        <a class="btn" href="#/rotaciones/${encodeURIComponent(r.id)}/editar">Editar rotación</a>
       </div>
-      <a class="btn btn-primario" href="#/rotaciones/${encodeURIComponent(r.id)}/editar">Editar</a>
-      <button class="btn btn-peligro" id="borrar" type="button">Borrar</button>
+
+      <h2 class="seccion">Apuntes de esta rotación${apuntes.length ? ` (${apuntes.length})` : ''}</h2>
+      <a class="btn btn-primario" href="#/apuntes/nuevo/rotacion/${encodeURIComponent(r.id)}">+ Añadir apunte</a>
+      ${listaApuntesHTML(apuntes, { sesiones: mapaSesiones, vacio: 'Todavía no hay apuntes de esta rotación.' })}
+
+      <button class="btn btn-peligro boton-final" id="borrar" type="button">Borrar rotación</button>
     </main>`;
 
   contenedor.querySelector('#borrar').addEventListener('click', async () => {

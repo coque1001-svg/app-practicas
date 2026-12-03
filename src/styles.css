@@ -406,3 +406,4 @@ textarea.texto-largo { min-height: 220px; }
 .titulo-ficha { margin: 0 0 4px; font-size: 1.2rem; overflow-wrap: anywhere; }
 .tarjeta > .btn { margin-top: 14px; }
 h2.seccion { font-size: 1.05rem; margin: 26px 0 10px; }
+.boton-final { margin-top: 36px; }

@@ -57,15 +57,21 @@ function resumen(textoLargo, max = 110) {
 
 /**
  * Lista corta de apuntes para las fichas de sesión y de rotación.
- * conOrigen: muestra también la sesión/rotación de cada apunte (necesita n = nombres()).
+ *   n:        muestra la sesión y la rotación de cada apunte (n = nombres()).
+ *   sesiones: Map id → sesión; muestra solo la sesión de cada apunte (ficha de rotación).
  */
-export function listaApuntesHTML(apuntes, { n = null, vacio = 'Aún no hay apuntes.' } = {}) {
+export function listaApuntesHTML(apuntes, { n = null, sesiones = null, vacio = 'Aún no hay apuntes.' } = {}) {
   if (!apuntes.length) return `<p class="ayuda">${esc(vacio)}</p>`;
+  const extra = (a) => {
+    if (n) return ` · ${origen(a, n)}`;
+    const s = sesiones && a.sesionId && sesiones.get(a.sesionId);
+    return s ? ` · 🎓 ${esc(s.titulo)}` : '';
+  };
   const elementos = apuntes
     .map(
       (a) => `<li><a href="#/apuntes/${encodeURIComponent(a.id)}">
         <div class="titulo">${esc(a.titulo || 'Sin título')}</div>
-        <div class="detalle">${fechaLegible(a.fecha)}${n ? ` · ${origen(a, n)}` : ''}</div>
+        <div class="detalle">${fechaLegible(a.fecha)}${extra(a)}</div>
         ${a.texto ? `<div class="detalle resumen">${esc(resumen(a.texto))}</div>` : ''}
       </a></li>`,
     )
