@@ -381,3 +381,9 @@ form .btn-primario { margin-top: 18px; }
 .aviso-version p { margin: 0 0 10px; }
 .aviso-version span { color: var(--texto-suave); font-size: 0.9rem; }
 .aviso-version-botones { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+/* Novedades en Ajustes */
+.novedades { border-top: 1px solid var(--borde); padding: 10px 0; }
+.novedades summary { font-weight: 600; cursor: pointer; min-height: 32px; }
+.novedades ul { margin: 8px 0 0; padding-left: 20px; color: var(--texto-suave); font-size: 0.93rem; }
+.novedades li { margin-bottom: 4px; }

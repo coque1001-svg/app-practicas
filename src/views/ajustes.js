@@ -5,6 +5,21 @@ import { db } from '../db/database.js';
 import { exportarJSON, leerCopia, importarCopia, resumenCopia } from '../export/backup.js';
 import { compartirArchivo, hoyISO } from '../export/compartir.js';
 import { estaInstalada, esIOS, puedeInstalarDirecto, instalarDirecto } from '../ui/instalacion.js';
+import { leerNovedades } from '../novedades.js';
+import textoCambios from '../../CAMBIOS.md?raw';
+
+/** Novedades de las 3 últimas versiones (la actual, abierta). */
+function htmlNovedades() {
+  return leerNovedades(textoCambios)
+    .slice(0, 3)
+    .map(
+      (v, i) => `<details class="novedades"${i === 0 ? ' open' : ''}>
+        <summary>Versión ${esc(v.version)} · ${esc(v.fecha.split('-').reverse().join('/'))}</summary>
+        <ul>${v.cambios.map((c) => `<li>${esc(c)}</li>`).join('')}</ul>
+      </details>`,
+    )
+    .join('');
+}
 
 export async function vistaAjustes(contenedor) {
   const casillas = MODULOS.map(
@@ -40,6 +55,11 @@ export async function vistaAjustes(contenedor) {
       <section class="tarjeta">
         <h2>Acerca de</h2>
         <p class="ayuda">Mis Prácticas · versión ${esc(__APP_VERSION__)}<br>Sin cuentas, sin anuncios, sin analíticas.</p>
+      </section>
+
+      <section class="tarjeta">
+        <h2>Novedades</h2>
+        ${htmlNovedades()}
       </section>
     </main>`;
 
