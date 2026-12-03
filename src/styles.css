@@ -387,3 +387,7 @@ form .btn-primario { margin-top: 18px; }
 .novedades summary { font-weight: 600; cursor: pointer; min-height: 32px; }
 .novedades ul { margin: 8px 0 0; padding-left: 20px; color: var(--texto-suave); font-size: 0.93rem; }
 .novedades li { margin-bottom: 4px; }
+
+/* Recordatorio de copia de seguridad en el Inicio */
+.aviso-copia { display: block; color: var(--aviso-texto); text-decoration: none; }
+.aviso-copia strong { white-space: nowrap; }

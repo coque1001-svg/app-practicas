@@ -5,6 +5,14 @@ import { listarRotaciones } from '../db/rotaciones.js';
 import { listarFestivos } from '../db/festivos.js';
 import { listarSesiones } from '../db/sesiones.js';
 import { semanasDelMes, agendaDelDia, coloresRotaciones } from '../db/calendario.js';
+import { recordatorioCopia, ultimaCopia, hayDatos } from '../export/recordatorio.js';
+
+/** Aviso discreto en el Inicio si toca hacer copia de seguridad. */
+function avisoCopia(recordatorio) {
+  if (!recordatorio) return '';
+  const cuando = recordatorio.dias === null ? 'Aún no has hecho ninguna copia de seguridad.' : `Hace ${recordatorio.dias} días de tu última copia de seguridad.`;
+  return `<a class="aviso aviso-copia" href="#/ajustes">💾 ${cuando} <strong>Hacer copia ahora →</strong></a>`;
+}
 
 const NUM_COLORES = 6; // colores para las rotaciones (ver styles.css: .c0 … .c5)
 // Engranaje dibujado (mismo estilo que los iconos de la barra inferior)
@@ -36,7 +44,8 @@ export async function vistaInicio(contenedor) {
   const hoy = hoyISO();
   if (!estado) estado = { ...mesDe(hoy), seleccion: hoy };
 
-  const [rotaciones, festivos, sesiones] = await Promise.all([listarRotaciones(), listarFestivos(), listarSesiones()]);
+  const [rotaciones, festivos, sesiones, conDatos] = await Promise.all([listarRotaciones(), listarFestivos(), listarSesiones(), hayDatos()]);
+  const recordatorio = recordatorioCopia(ultimaCopia(), new Date(), conDatos);
   const colores = coloresRotaciones(rotaciones, NUM_COLORES);
   const claseColor = (r) => (r.tipo === 'troncal' ? 'troncal' : `c${colores.get(r.id) ?? 0}`);
   const franja = (bloques) => (bloques.length ? `<span class="franja ${claseColor(bloques[0].rotacion)}"></span>` : '<span class="franja"></span>');
@@ -72,6 +81,7 @@ export async function vistaInicio(contenedor) {
     contenedor.innerHTML = `
       ${cabecera('Inicio', { derecha: BOTON_AJUSTES })}
       <main>
+        ${avisoCopia(recordatorio)}
         <section class="calendario">
           <div class="cal-nav">
             <button type="button" class="btn-icono" data-mover="-1" aria-label="Mes anterior">‹</button>

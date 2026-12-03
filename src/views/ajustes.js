@@ -6,7 +6,15 @@ import { exportarJSON, leerCopia, importarCopia, resumenCopia } from '../export/
 import { compartirArchivo, hoyISO } from '../export/compartir.js';
 import { estaInstalada, esIOS, puedeInstalarDirecto, instalarDirecto } from '../ui/instalacion.js';
 import { leerNovedades } from '../novedades.js';
+import { apuntarCopia, ultimaCopia } from '../export/recordatorio.js';
 import textoCambios from '../../CAMBIOS.md?raw';
+
+function textoUltimaCopia() {
+  const u = ultimaCopia();
+  return u
+    ? `Última copia completa: ${u.toLocaleDateString('es-ES')} en este móvil.`
+    : 'Aún no has hecho ninguna copia completa (con todos los módulos marcados) en este móvil.';
+}
 
 /** Novedades de las 3 últimas versiones (la actual, abierta). */
 function htmlNovedades() {
@@ -38,6 +46,7 @@ export async function vistaAjustes(contenedor) {
         <form id="form-exportar">
           ${casillas}
           <button class="btn btn-primario" type="submit">Exportar copia</button>
+          <p class="ayuda">${textoUltimaCopia()}</p>
         </form>
         <button class="btn" id="btn-importar" type="button">Importar copia…</button>
         <input type="file" id="archivo" accept=".json,application/json" hidden>
@@ -80,6 +89,8 @@ function prepararExportar(contenedor) {
       const json = await exportarJSON(modulos);
       const sufijo = modulos.length === MODULOS.length ? 'completa' : modulos.join('-');
       const resultado = await compartirArchivo(`mis-practicas-${sufijo}-${hoyISO()}.json`, json);
+      // Solo cuenta como copia de seguridad si incluye todos los módulos y no se canceló
+      if (resultado !== 'cancelado' && modulos.length === MODULOS.length) apuntarCopia();
       if (resultado === 'descargado') toast('Copia descargada');
       if (resultado === 'compartido') toast('Copia lista');
     } catch (error) {
