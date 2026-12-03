@@ -4,8 +4,8 @@ import { fechaLegible } from '../db/modelo.js';
 import { ir } from '../router.js';
 import { listarFestivos, obtenerFestivo, crearFestivo, editarFestivo, borrarFestivo, validarFestivo } from '../db/festivos.js';
 
-// Pantalla a la que se vuelve desde Festivos (luego será el Inicio)
-const VOLVER = '#/rotaciones';
+// Pantalla a la que se vuelve desde Festivos
+const VOLVER = '#/inicio';
 
 export async function vistaFestivos(contenedor, partes) {
   const [id] = partes;

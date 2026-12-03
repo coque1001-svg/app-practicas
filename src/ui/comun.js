@@ -13,12 +13,15 @@ export function esc(texto) {
     .replaceAll("'", '&#39;');
 }
 
-/** Cabecera superior con título y, opcionalmente, botón "atrás". */
-export function cabecera(titulo, { atras } = {}) {
+/**
+ * Cabecera superior con título y, opcionalmente, botón "atrás"
+ * y un botón a la derecha (HTML ya preparado, p. ej. el de Ajustes).
+ */
+export function cabecera(titulo, { atras, derecha = '' } = {}) {
   const botonAtras = atras
     ? `<a class="btn-icono" href="${esc(atras)}" aria-label="Volver">←</a>`
     : '';
-  return `<header class="cabecera">${botonAtras}<h1>${esc(titulo)}</h1></header>`;
+  return `<header class="cabecera">${botonAtras}<h1>${esc(titulo)}</h1>${derecha}</header>`;
 }
 
 export const AVISO_PACIENTES =

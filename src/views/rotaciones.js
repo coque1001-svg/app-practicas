@@ -56,7 +56,6 @@ async function lista(contenedor) {
     ${cabecera('Rotaciones')}
     <main>
       <a class="btn btn-primario" href="#/rotaciones/nueva">+ Nueva rotación</a>
-      <a class="btn" href="#/festivos">🎉 Festivos y días sin prácticas</a>
       ${
         rotaciones.length
           ? `<ul class="lista">${elementos}</ul>`

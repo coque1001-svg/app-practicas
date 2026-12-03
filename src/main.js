@@ -8,6 +8,7 @@ import { vistaRotaciones } from './views/rotaciones.js';
 import { vistaHoras, vistaTareas, vistaAprendizajes } from './views/proximamente.js';
 import { vistaAjustes } from './views/ajustes.js';
 import { vistaFestivos } from './views/festivos.js';
+import { vistaInicio } from './views/inicio.js';
 
 const app = document.querySelector('#app');
 const contenido = document.createElement('div');
@@ -15,6 +16,7 @@ const barra = crearBarraInferior();
 app.append(contenido, barra);
 
 const rutas = {
+  inicio: vistaInicio,
   rotaciones: vistaRotaciones,
   horas: vistaHoras,
   tareas: vistaTareas,

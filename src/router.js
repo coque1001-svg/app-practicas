@@ -5,7 +5,7 @@
  * @param {Record<string, (contenedor: HTMLElement, partes: string[]) => (void|Promise<void>)>} rutas
  * @param {(modulo: string) => void} alCambiar se avisa del módulo activo (para la barra inferior)
  */
-export function iniciarRouter(contenedor, rutas, alCambiar, rutaPorDefecto = 'rotaciones') {
+export function iniciarRouter(contenedor, rutas, alCambiar, rutaPorDefecto = 'inicio') {
   async function mostrar() {
     const [modulo, ...partes] = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
     const vista = rutas[modulo];
@@ -15,6 +15,7 @@ export function iniciarRouter(contenedor, rutas, alCambiar, rutaPorDefecto = 'ro
     }
     alCambiar(modulo);
     window.scrollTo(0, 0);
+    contenedor.onclick = null; // quita los clics de la pantalla anterior (el Inicio los usa)
     try {
       await vista(contenedor, partes.map(decodeURIComponent));
     } catch (error) {

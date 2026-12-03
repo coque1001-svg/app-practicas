@@ -12,7 +12,7 @@ export async function vistaAjustes(contenedor) {
   ).join('');
 
   contenedor.innerHTML = `
-    ${cabecera('Ajustes')}
+    ${cabecera('Ajustes', { atras: '#/inicio' })}
     <main>
       <div class="aviso" role="note"><strong>⚠️ Privacidad.</strong> ${AVISO_PACIENTES}
         Esta app guarda tus datos solo en este móvil; no se envían a ningún sitio.</div>
