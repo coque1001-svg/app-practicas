@@ -4,6 +4,11 @@ La app muestra en ⚙️ Ajustes las novedades de las últimas versiones, leída
 Formato: un título `## versión — fecha` por versión (la más nueva arriba) y una línea `- ` por cambio, en lenguaje sencillo.
 La versión de arriba debe coincidir con la de `package.json` (lo comprueba un test).
 
+## 0.6.0 — 2026-12-03
+- Texto desde un PDF: en un apunte, pulsa «📄 Texto desde un PDF» y la app saca su texto (dentro del móvil) para revisarlo y guardarlo. El PDF no se guarda.
+- Botón «📋 Pegar» en los apuntes y guía para pasar a texto apuntes a mano, fotos o pizarras con Google Lens (Android) o Texto en vivo (iPhone).
+- Android: con la app instalada, en Google Lens pulsa Compartir → Mis Prácticas y se abre un apunte nuevo con el texto.
+
 ## 0.5.0 — 2026-12-03
 - Exportar para Claude (en ⚙️ Ajustes): un texto ordenado por rotación → sesiones → apuntes para pegarlo en un chat con Claude junto con la guía de prácticas. Botones Copiar y Compartir.
 - En la pestaña Apuntes, «Exportar estos apuntes para Claude» exporta solo los que tengas buscados o filtrados.

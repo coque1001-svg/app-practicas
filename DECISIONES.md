@@ -36,3 +36,5 @@ Registro breve de por qué se eligió cada cosa. Lo principal está en `CLAUDE.m
 | 2026-12-03 | «Exportar para Claude» en Markdown ordenado rotación → sesión → apunte, con relaciones repetidas en cada apunte; tutor/a excluido por defecto | El texto se pega en un chat junto con la guía; las relaciones explícitas permiten leerlo por partes. El tutor es un dato personal de un tercero. |
 | 2026-12-03 | Horas: los «:» se insertan solos al teclear (máscara) | El teclado numérico del móvil no tiene «:»; el usuario no lo encontraba intuitivo. |
 | 2026-12-03 | Prioridad del usuario: Apuntes + importar PDF/manuscrito + exportar a Claude. La pestaña Horas queda en pausa | Los horarios ya salen de las rotaciones en el calendario. |
+| 2026-12-03 | Importar PDF con pdf.js (`pdfjs-dist`, build legacy), cargado solo al usarlo y cacheado aparte (no en el precache) | Aprobado por el usuario. Mantiene la app ligera (~185 KB) y funciona sin conexión tras el primer uso. |
+| 2026-12-03 | Sin Tesseract.js: para fotos y letra a mano, Google Lens / Texto en vivo + botón Pegar + share_target (Android) | Decisión del usuario. Tesseract reconoce mal la letra a mano y pesa ~5-6 MB. |
