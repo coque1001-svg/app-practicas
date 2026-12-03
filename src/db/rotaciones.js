@@ -1,16 +1,20 @@
 // Operaciones con rotaciones: crear, listar, obtener, editar y borrar.
 import { db } from './database.js';
-import { registroNuevo, ahora } from './modelo.js';
+import { registroNuevo, ahora, normalizarHora } from './modelo.js';
 
 const texto = (v) => String(v ?? '').trim();
+// Hora en formato HH:MM; si no es válida se deja tal cual para que la validación avise
+const hora = (v) => normalizarHora(v) ?? texto(v);
+// Válida = ya está en HH:MM y es una hora posible (no vale "25:00")
+const esHora = (v) => Boolean(v) && normalizarHora(v) === v;
 
 /** Un tramo de horario: fechas desde/hasta y horas (siempre de lunes a viernes). */
 function limpiarTramo(t) {
   return {
     desde: texto(t?.desde),
     hasta: texto(t?.hasta),
-    horaInicio: texto(t?.horaInicio),
-    horaFin: texto(t?.horaFin),
+    horaInicio: hora(t?.horaInicio),
+    horaFin: hora(t?.horaFin),
   };
 }
 
@@ -39,6 +43,7 @@ export function validarRotacion(datos) {
   for (const [i, t] of r.horarios.entries()) {
     const n = `Horario ${i + 1}`;
     if (!t.desde || !t.hasta || !t.horaInicio || !t.horaFin) return `${n}: rellena las fechas y las horas.`;
+    if (!esHora(t.horaInicio) || !esHora(t.horaFin)) return `${n}: escribe las horas como 08:30 (o 830).`;
     if (t.hasta < t.desde) return `${n}: la fecha «hasta» es anterior a «desde».`;
     if (t.horaFin <= t.horaInicio) return `${n}: la hora de fin debe ser posterior a la de inicio.`;
     if ((r.fechaInicio && t.desde < r.fechaInicio) || (r.fechaFin && t.hasta > r.fechaFin)) {

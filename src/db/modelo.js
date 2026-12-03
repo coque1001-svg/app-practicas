@@ -56,6 +56,30 @@ export function registroNuevo(campos) {
   return { id: nuevoId(), ...campos, createdAt: t, updatedAt: t };
 }
 
+/**
+ * Convierte lo que se escribe en un campo de hora en "HH:MM".
+ * Acepta "8:30", "08:30", "830", "0830", "8" (→ 08:00), "8.30" o "8h30".
+ * Devuelve '' si está vacío y null si no es una hora válida.
+ */
+export function normalizarHora(valor) {
+  const t = String(valor ?? '').trim();
+  if (!t) return '';
+  let h;
+  let m;
+  const partes = t.match(/^(\d{1,2})\s*[:.h]\s*(\d{1,2})$/i);
+  if (partes) {
+    h = partes[1];
+    m = partes[2].padStart(2, '0');
+  } else if (/^\d{1,4}$/.test(t)) {
+    if (t.length <= 2) [h, m] = [t, '00'];
+    else [h, m] = [t.slice(0, -2), t.slice(-2)];
+  } else {
+    return null;
+  }
+  if (Number(h) > 23 || Number(m) > 59) return null;
+  return `${h.padStart(2, '0')}:${m}`;
+}
+
 /** Suma (o resta) días a una fecha "AAAA-MM-DD" y devuelve otra en el mismo formato. */
 export function sumarDias(iso, dias) {
   const [a, m, d] = iso.split('-').map(Number);

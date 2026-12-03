@@ -1,5 +1,5 @@
 // Pantallas del módulo Rotaciones: lista, detalle y formulario (nueva / editar).
-import { cabecera, esc, toast, AVISO_PACIENTES } from '../ui/comun.js';
+import { cabecera, esc, toast, campoHora, AVISO_PACIENTES } from '../ui/comun.js';
 import { fechaLegible, sumarDias, TIPOS_ROTACION } from '../db/modelo.js';
 import { ir } from '../router.js';
 import {
@@ -106,8 +106,8 @@ function filaTramo(t = {}) {
       <div class="dos-columnas">
         <div><label>Desde</label><input type="date" name="tDesde" value="${v('desde')}"></div>
         <div><label>Hasta</label><input type="date" name="tHasta" value="${v('hasta')}"></div>
-        <div><label>Entrada</label><input type="time" name="tInicio" value="${v('horaInicio')}"></div>
-        <div><label>Salida</label><input type="time" name="tFin" value="${v('horaFin')}"></div>
+        <div><label>Entrada</label>${campoHora({ name: 'tInicio', value: t.horaInicio })}</div>
+        <div><label>Salida</label>${campoHora({ name: 'tFin', value: t.horaFin })}</div>
       </div>
       <button type="button" class="btn btn-peligro btn-quitar">Quitar este horario</button>
     </fieldset>`;

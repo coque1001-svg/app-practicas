@@ -1,16 +1,20 @@
 // Sesiones de formación (tabla "eventos"): título, fecha, horas, lugar, rotación y notas.
 import { db } from './database.js';
-import { registroNuevo, ahora } from './modelo.js';
+import { registroNuevo, ahora, normalizarHora } from './modelo.js';
 
 const texto = (v) => String(v ?? '').trim();
+// Hora en formato HH:MM; si no es válida se deja tal cual para que la validación avise
+const hora = (v) => normalizarHora(v) ?? texto(v);
+// Válida = ya está en HH:MM y es una hora posible (no vale "25:00")
+const esHora = (v) => Boolean(v) && normalizarHora(v) === v;
 
 /** Deja solo los campos permitidos. La rotación es opcional (null si no hay). */
 function limpiar(datos) {
   return {
     titulo: texto(datos.titulo),
     fecha: texto(datos.fecha),
-    horaInicio: texto(datos.horaInicio),
-    horaFin: texto(datos.horaFin),
+    horaInicio: hora(datos.horaInicio),
+    horaFin: hora(datos.horaFin),
     lugar: texto(datos.lugar),
     rotacionId: texto(datos.rotacionId) || null,
     notas: texto(datos.notas),
@@ -22,6 +26,9 @@ export function validarSesion(datos) {
   const s = limpiar(datos);
   if (!s.titulo) return 'El título es obligatorio.';
   if (!s.fecha) return 'La fecha es obligatoria.';
+  if ((s.horaInicio && !esHora(s.horaInicio)) || (s.horaFin && !esHora(s.horaFin))) {
+    return 'Escribe las horas como 08:30 (o 830).';
+  }
   if (s.horaFin && !s.horaInicio) return 'Si pones hora de fin, pon también la de inicio.';
   if (s.horaInicio && s.horaFin && s.horaFin <= s.horaInicio) return 'La hora de fin debe ser posterior a la de inicio.';
   return null;

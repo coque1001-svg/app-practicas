@@ -1,6 +1,6 @@
 // Formulario de sesiones de formación (nueva / editar). Se abre desde el día elegido en el Inicio.
 // Direcciones: #/sesiones/nueva/AAAA-MM-DD  y  #/sesiones/<id>
-import { cabecera, esc, toast, AVISO_PACIENTES } from '../ui/comun.js';
+import { cabecera, esc, toast, campoHora, AVISO_PACIENTES } from '../ui/comun.js';
 import { ir } from '../router.js';
 import { listarRotaciones } from '../db/rotaciones.js';
 import { elegirDia } from './inicio.js';
@@ -39,8 +39,8 @@ async function formulario(contenedor, s, fechaInicial = '') {
         <input id="fecha" name="fecha" type="date" value="${editando ? v('fecha') : esc(fechaInicial)}">
 
         <div class="dos-columnas">
-          <div><label for="horaInicio">Hora de inicio</label><input id="horaInicio" name="horaInicio" type="time" value="${v('horaInicio')}"></div>
-          <div><label for="horaFin">Hora de fin</label><input id="horaFin" name="horaFin" type="time" value="${v('horaFin')}"></div>
+          <div><label for="horaInicio">Hora de inicio</label>${campoHora({ name: 'horaInicio', id: 'horaInicio', value: s?.horaInicio })}</div>
+          <div><label for="horaFin">Hora de fin</label>${campoHora({ name: 'horaFin', id: 'horaFin', value: s?.horaFin })}</div>
         </div>
 
         <label for="lugar">Lugar</label>

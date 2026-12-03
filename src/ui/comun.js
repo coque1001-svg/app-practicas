@@ -1,4 +1,5 @@
 // Piezas de interfaz reutilizables en todas las pantallas
+import { normalizarHora } from '../db/modelo.js';
 
 /**
  * Convierte texto en HTML seguro (evita que un texto con < o > rompa la página
@@ -49,3 +50,28 @@ export function pantallaProximamente(titulo, icono, descripcion) {
       </div>
     </main>`;
 }
+
+/**
+ * Campo de hora que abre el teclado numérico (en vez del reloj de agujas de Android).
+ * Se escribe "830" o "8:30" y, al salir del campo, queda "08:30".
+ */
+export function campoHora({ name, id = '', value = '' }) {
+  return `<input class="campo-hora" type="text" inputmode="numeric" maxlength="5" placeholder="hh:mm" autocomplete="off"
+    name="${esc(name)}"${id ? ` id="${esc(id)}"` : ''} value="${esc(value)}">`;
+}
+
+// Comportamiento de todos los campos de hora de la app (se activa una sola vez)
+document.addEventListener('input', (e) => {
+  const campo = e.target.closest?.('.campo-hora');
+  if (!campo) return;
+  const limpio = campo.value.replace(/[^\d:]/g, ''); // solo cifras y ":"
+  if (limpio !== campo.value) campo.value = limpio;
+  campo.classList.remove('hora-mal');
+});
+document.addEventListener('focusout', (e) => {
+  const campo = e.target.closest?.('.campo-hora');
+  if (!campo) return;
+  const hora = normalizarHora(campo.value);
+  if (hora === null) campo.classList.add('hora-mal');
+  else campo.value = hora;
+});

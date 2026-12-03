@@ -391,3 +391,7 @@ form .btn-primario { margin-top: 18px; }
 /* Recordatorio de copia de seguridad en el Inicio */
 .aviso-copia { display: block; color: var(--aviso-texto); text-decoration: none; }
 .aviso-copia strong { white-space: nowrap; }
+
+/* Campo de hora con teclado numérico */
+.campo-hora { font-variant-numeric: tabular-nums; }
+.campo-hora.hora-mal { border-color: var(--peligro); outline-color: var(--peligro); }
