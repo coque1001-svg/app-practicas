@@ -4,6 +4,14 @@ La app muestra en ⚙️ Ajustes las novedades de las últimas versiones, leída
 Formato: un título `## versión — fecha` por versión (la más nueva arriba) y una línea `- ` por cambio, en lenguaje sencillo.
 La versión de arriba debe coincidir con la de `package.json` (lo comprueba un test).
 
+## 0.4.0 — 2026-12-03
+- Nueva pestaña Apuntes (sustituye a Aprendizajes): guarda lo que aprendes con título, texto y fecha, ligado a una sesión y/o una rotación.
+- Al tocar una sesión en el calendario se abre su ficha con sus apuntes y el botón «+ Añadir apunte».
+- La ficha de cada rotación muestra también sus apuntes.
+- Buscador y filtro (por rotación, sesión o «Sin clasificar») en la pestaña Apuntes.
+- Las horas se escriben con el teclado numérico: «830» se convierte en 08:30.
+- Al borrar una sesión o una rotación, sus apuntes ya no se borran: quedan sin clasificar.
+
 ## 0.3.0 — 2026-12-03
 - Las actualizaciones ya no recargan la app de golpe: sale el aviso «Hay una versión nueva, reinicia la app» y tú eliges cuándo.
 - Novedades de cada versión aquí, en Ajustes.
