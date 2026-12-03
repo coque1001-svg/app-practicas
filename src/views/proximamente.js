@@ -6,7 +6,4 @@ export function vistaHoras(contenedor) {
   contenedor.innerHTML = pantallaProximamente('Horas', '⏱️', 'Aquí registrarás tus jornadas: fecha, hora de entrada y salida, y rotación.');
 }
 
-export function vistaTareas(contenedor) {
-  contenedor.innerHTML = pantallaProximamente('Tareas', '✅', 'Aquí apuntarás tareas y dudas pendientes, con fecha límite opcional.');
-}
 

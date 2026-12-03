@@ -425,3 +425,36 @@ h2.seccion { font-size: 1.05rem; margin: 26px 0 10px; }
 #estado-pdf:empty { display: none; }
 .guia-lens { margin-top: 10px; background: var(--fondo-tarjeta, #fff); border: 1px solid var(--borde, #e5e7eb); border-radius: 12px; padding: 10px 14px; }
 .guia-lens summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
+
+/* Tareas */
+/* En tareas, la tarjeta es la fila entera (casilla + texto), con el color del aviso en el borde izquierdo */
+.lista-tareas li {
+  display: flex; align-items: stretch;
+  background: var(--superficie); border: 1px solid var(--borde); border-left-width: 6px;
+  border-radius: var(--radio); margin-bottom: 10px; overflow: hidden;
+}
+.lista-tareas li > a { flex: 1; min-width: 0; background: none; border: 0; border-radius: 0; margin: 0; padding-left: 8px; }
+.check-tarea { display: flex; align-items: center; justify-content: center; padding: 0 4px 0 14px; cursor: pointer; }
+.check-tarea input { width: 28px; height: 28px; min-height: 28px; margin: 0; accent-color: var(--primario); }
+.lista-tareas li.hecha .titulo { text-decoration: line-through; color: var(--texto-suave); }
+.lista-tareas li.con-aviso-vencida { border-left-color: #dc2626; }
+.lista-tareas li.con-aviso-hoy { border-left-color: #ea580c; }
+.lista-tareas li.con-aviso-pronto { border-left-color: #ca8a04; }
+.prioridad, .aviso-tarea { display: inline-block; font-size: 0.78rem; font-weight: 700; padding: 1px 8px; border-radius: 999px; }
+.prioridad.p-alta { background: #fee2e2; color: #991b1b; }
+.prioridad.p-baja { background: #e5e7eb; color: #374151; }
+.aviso-tarea.a-vencida { background: #dc2626; color: #fff; }
+.aviso-tarea.a-hoy { background: #ea580c; color: #fff; }
+.aviso-tarea.a-pronto { background: #fef3c7; color: #854d0e; }
+details.hechas { margin-top: 22px; }
+details.hechas summary { cursor: pointer; font-weight: 600; padding: 8px 0; }
+fieldset.prioridades { border: 0; padding: 0; margin: 16px 0 0; }
+fieldset.prioridades legend { font-weight: 600; margin-bottom: 8px; }
+.grupo-prioridad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.opcion-prioridad { position: relative; margin: 0; }
+.opcion-prioridad input { position: absolute; opacity: 0; inset: 0; }
+.opcion-prioridad span { display: block; text-align: center; padding: 12px 4px; border: 2px solid var(--borde); border-radius: 12px; font-weight: 600; }
+.opcion-prioridad input:checked + span { border-color: var(--primario); background: var(--primario); color: #fff; }
+.opcion-prioridad.p-alta input:checked + span { border-color: #dc2626; background: #dc2626; }
+.opcion-prioridad.p-baja input:checked + span { border-color: #6b7280; background: #6b7280; }
+.opcion-prioridad input:focus-visible + span { outline: 3px solid var(--primario); outline-offset: 2px; }
