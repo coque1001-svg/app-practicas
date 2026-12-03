@@ -10,6 +10,7 @@ import { cabecera, esc, toast, AVISO_PACIENTES } from '../ui/comun.js';
 import { fechaLegible } from '../db/modelo.js';
 import { hoyISO } from '../export/compartir.js';
 import { ir } from '../router.js';
+import { exportarApuntesElegidos } from './exportar-claude.js';
 import { listarRotaciones } from '../db/rotaciones.js';
 import { listarSesiones } from '../db/sesiones.js';
 import { listarApuntes, obtenerApunte, crearApunte, editarApunte, borrarApunte, validarApunte, filtrarApuntes } from '../db/apuntes.js';
@@ -128,16 +129,18 @@ async function lista(contenedor) {
       </div>
       <p class="ayuda" id="cuenta"></p>
       <div id="resultados"></div>
+      <button class="btn" id="exportar" type="button">📝 Exportar estos apuntes para Claude</button>
     </main>`;
 
   const campoBuscar = contenedor.querySelector('#buscar');
   const selFiltro = contenedor.querySelector('#filtro');
   selFiltro.value = busqueda.filtro;
 
+  let elegidos = apuntes;
   const pintar = () => {
     busqueda.texto = campoBuscar.value;
     busqueda.filtro = selFiltro.value;
-    const elegidos = filtrarApuntes(apuntes, busqueda);
+    elegidos = filtrarApuntes(apuntes, busqueda);
     const filtrando = busqueda.texto.trim() || busqueda.filtro;
     contenedor.querySelector('#cuenta').textContent = filtrando
       ? `${elegidos.length} de ${apuntes.length} apuntes`
@@ -146,7 +149,16 @@ async function lista(contenedor) {
       n,
       vacio: 'Ningún apunte coincide con la búsqueda.',
     });
+    contenedor.querySelector('#exportar').hidden = !elegidos.length;
   };
+  // Exporta exactamente los apuntes que se ven ahora (con la búsqueda y el filtro aplicados)
+  contenedor.querySelector('#exportar').addEventListener('click', () => {
+    const partes = [];
+    if (busqueda.filtro) partes.push(selFiltro.selectedOptions[0].textContent.trim());
+    if (busqueda.texto.trim()) partes.push(`búsqueda «${busqueda.texto.trim()}»`);
+    exportarApuntesElegidos(elegidos.map((a) => a.id), partes.join(', '));
+    ir('#/exportar-claude/apuntes');
+  });
   campoBuscar.addEventListener('input', pintar);
   selFiltro.addEventListener('change', pintar);
   pintar();
