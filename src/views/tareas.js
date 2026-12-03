@@ -4,6 +4,7 @@
 //   #/tareas/nueva                  nueva tarea
 //   #/tareas/nueva/sesion/<id>      nueva tarea ligada a una sesión (y su rotación)
 //   #/tareas/nueva/rotacion/<id>    nueva tarea ligada a una rotación
+//   #/tareas/nueva/fecha/<AAAA-MM-DD>  nueva tarea con esa fecha límite (desde el Inicio)
 //   #/tareas/<id>                   editar
 import { cabecera, esc, toast, AVISO_PACIENTES } from '../ui/comun.js';
 import { fechaLegible, PRIORIDADES, DIAS_AVISO } from '../db/modelo.js';
@@ -19,6 +20,7 @@ import {
 export async function vistaTareas(contenedor, partes) {
   const [id, campo, valor] = partes;
   if (!id) return lista(contenedor);
+  if (id === 'nueva' && campo === 'fecha') return formulario(contenedor, null, { fechaLimite: valor, desde: '#/inicio' });
   if (id === 'nueva') return formulario(contenedor, null, { [campo === 'sesion' ? 'sesionId' : 'rotacionId']: valor });
   const tarea = await obtenerTarea(id);
   if (!tarea) {
@@ -108,6 +110,7 @@ export function activarCasillas(contenedor, alCambiar) {
     if (!casilla) return;
     await marcarTarea(casilla.dataset.tarea, casilla.checked);
     toast(casilla.checked ? '✅ Tarea hecha' : 'Tarea pendiente de nuevo');
+    window.dispatchEvent(new Event('tareas-cambiadas')); // actualiza el contador de la pestaña
     alCambiar?.();
   });
 }
@@ -148,7 +151,7 @@ async function formulario(contenedor, t, inicial = {}) {
   const valores = {
     titulo: t?.titulo ?? '',
     notas: t?.notas ?? '',
-    fechaLimite: t?.fechaLimite ?? '',
+    fechaLimite: t?.fechaLimite ?? inicial.fechaLimite ?? '',
     prioridad: t?.prioridad ?? 'normal',
     sesionId: sesionInicial?.id ?? '',
     rotacionId: t ? t.rotacionId ?? '' : inicial.rotacionId ?? sesionInicial?.rotacionId ?? '',
@@ -159,7 +162,7 @@ async function formulario(contenedor, t, inicial = {}) {
     : !editando && inicial.rotacionId && n.rotacion.has(inicial.rotacionId)
       ? `#/rotaciones/${encodeURIComponent(inicial.rotacionId)}`
       : null;
-  const volver = desde ?? '#/tareas';
+  const volver = desde ?? inicial.desde ?? '#/tareas';
 
   const opcionesSesion = [...n.sesiones]
     .sort((x, y) => y.fecha.localeCompare(x.fecha))

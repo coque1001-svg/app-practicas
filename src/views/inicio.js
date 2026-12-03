@@ -6,12 +6,31 @@ import { listarFestivos } from '../db/festivos.js';
 import { listarSesiones } from '../db/sesiones.js';
 import { semanasDelMes, agendaDelDia, coloresRotaciones } from '../db/calendario.js';
 import { recordatorioCopia, ultimaCopia, hayDatos } from '../export/recordatorio.js';
+import { listarTareas, avisoTarea, ordenarPendientes } from '../db/tareas.js';
+import { listaTareasHTML, activarCasillas } from './tareas.js';
 
 /** Aviso discreto en el Inicio si toca hacer copia de seguridad. */
 function avisoCopia(recordatorio) {
   if (!recordatorio) return '';
   const cuando = recordatorio.dias === null ? 'Aún no has hecho ninguna copia de seguridad.' : `Hace ${recordatorio.dias} días de tu última copia de seguridad.`;
   return `<a class="aviso aviso-copia" href="#/ajustes">💾 ${cuando} <strong>Hacer copia ahora →</strong></a>`;
+}
+
+/** Aviso en el Inicio con las tareas que necesitan atención (según su prioridad y fecha límite). */
+function avisoTareas(tareas, hoy) {
+  const cuenta = { vencida: 0, hoy: 0, pronto: 0 };
+  for (const t of tareas) {
+    const a = avisoTarea(t, hoy);
+    if (a) cuenta[a]++;
+  }
+  const total = cuenta.vencida + cuenta.hoy + cuenta.pronto;
+  if (!total) return '';
+  const partes = [
+    cuenta.vencida && `<strong>${cuenta.vencida} vencida${cuenta.vencida === 1 ? '' : 's'}</strong>`,
+    cuenta.hoy && `${cuenta.hoy} para hoy`,
+    cuenta.pronto && `${cuenta.pronto} para los próximos días`,
+  ].filter(Boolean);
+  return `<a class="aviso aviso-tareas${cuenta.vencida ? ' urgente' : ''}" href="#/tareas">⏰ ${total === 1 ? 'Tienes 1 tarea' : `Tienes ${total} tareas`} que necesitan atención: ${partes.join(' · ')}. <strong>Ver tareas →</strong></a>`;
 }
 
 const NUM_COLORES = 6; // colores para las rotaciones (ver styles.css: .c0 … .c5)
@@ -44,7 +63,16 @@ export async function vistaInicio(contenedor) {
   const hoy = hoyISO();
   if (!estado) estado = { ...mesDe(hoy), seleccion: hoy };
 
-  const [rotaciones, festivos, sesiones, conDatos] = await Promise.all([listarRotaciones(), listarFestivos(), listarSesiones(), hayDatos()]);
+  const [rotaciones, festivos, sesiones, conDatos, tareas] = await Promise.all([
+    listarRotaciones(), listarFestivos(), listarSesiones(), hayDatos(), listarTareas(),
+  ]);
+  // Tareas por fecha límite (para la marca del calendario y la lista del día)
+  const tareasPorDia = new Map();
+  for (const t of tareas) {
+    if (!t.fechaLimite) continue;
+    if (!tareasPorDia.has(t.fechaLimite)) tareasPorDia.set(t.fechaLimite, []);
+    tareasPorDia.get(t.fechaLimite).push(t);
+  }
   const recordatorio = recordatorioCopia(ultimaCopia(), new Date(), conDatos);
   const colores = coloresRotaciones(rotaciones, NUM_COLORES);
   const claseColor = (r) => (r.tipo === 'troncal' ? 'troncal' : `c${colores.get(r.id) ?? 0}`);
@@ -61,9 +89,11 @@ export async function vistaInicio(contenedor) {
     if (dia.finDeSemana) clases.push('finde');
     const n = dia.sesiones.length;
     const marca = n ? `<span class="marca-sesion" aria-hidden="true">${n}</span>` : '';
-    const etiqueta = nombreDia(fecha) + (n ? `, ${n} ${n === 1 ? 'sesión' : 'sesiones'} de formación` : '');
+    const nt = (tareasPorDia.get(fecha) ?? []).filter((t) => t.estado !== 'hecha').length;
+    const marcaTarea = nt ? '<span class="marca-tarea" aria-hidden="true"></span>' : '';
+    const etiqueta = nombreDia(fecha) + (n ? `, ${n} ${n === 1 ? 'sesión' : 'sesiones'} de formación` : '') + (nt ? `, ${nt} ${nt === 1 ? 'tarea' : 'tareas'} con fecha límite` : '');
     return `<button type="button" class="${clases.join(' ')}" data-fecha="${fecha}" aria-label="${esc(etiqueta)}">
-        <span class="num">${Number(fecha.slice(8))}</span>${marca}${franja(dia.troncal)}${franja(dia.rotacion)}
+        <span class="num">${Number(fecha.slice(8))}</span>${marcaTarea}${marca}${franja(dia.troncal)}${franja(dia.rotacion)}
       </button>`;
   }
 
@@ -81,6 +111,7 @@ export async function vistaInicio(contenedor) {
     contenedor.innerHTML = `
       ${cabecera('Inicio', { derecha: BOTON_AJUSTES })}
       <main>
+        ${avisoTareas(tareas, hoy)}
         ${avisoCopia(recordatorio)}
         <section class="calendario">
           <div class="cal-nav">
@@ -92,9 +123,12 @@ export async function vistaInicio(contenedor) {
           ${filas}
           ${leyenda ? `<div class="leyenda">${leyenda}</div>` : ''}
         </section>
-        ${panelDia(agendaDelDia(estado.seleccion, rotaciones, festivos, sesiones), hoy, claseColor, rotaciones)}
+        ${panelDia(agendaDelDia(estado.seleccion, rotaciones, festivos, sesiones), hoy, claseColor, rotaciones, tareasPorDia.get(estado.seleccion) ?? [])}
         <a class="btn" href="#/festivos">🎉 Festivos y días sin prácticas</a>
       </main>`;
+    // Al marcar una tarea en la lista del día, se recarga el Inicio (cambian la marca y el aviso).
+    // Se engancha al panel del día, que es nuevo cada vez que se pinta (no se acumulan escuchas).
+    activarCasillas(contenedor.querySelector('.panel-dia'), () => setTimeout(() => vistaInicio(contenedor), 350));
   }
 
   contenedor.onclick = (e) => {
@@ -123,7 +157,7 @@ export async function vistaInicio(contenedor) {
 }
 
 /** Lista de lo que hay el día elegido: rotaciones y sesiones, ordenadas por hora. */
-function panelDia(dia, hoy, claseColor, rotaciones) {
+function panelDia(dia, hoy, claseColor, rotaciones, tareasDelDia) {
   const elementos = []; // { orden: hora para ordenar, html }
   if (dia.festivo) {
     elementos.push({
@@ -168,6 +202,13 @@ function panelDia(dia, hoy, claseColor, rotaciones) {
         ${dia.fecha !== hoy ? '<button type="button" class="btn-hoy" data-hoy>Hoy</button>' : ''}
       </div>
       <ul class="agenda">${html}</ul>
+      ${
+        tareasDelDia.length
+          ? `<h3 class="tareas-dia">✅ Tareas con fecha límite este día</h3>
+             ${listaTareasHTML([...ordenarPendientes(tareasDelDia.filter((t) => t.estado !== 'hecha'), hoy), ...tareasDelDia.filter((t) => t.estado === 'hecha')], { hoy })}`
+          : ''
+      }
       <a class="btn btn-sesion" href="#/sesiones/nueva/${dia.fecha}">🎓 Añadir sesión de formación</a>
+      <a class="btn btn-tarea" href="#/tareas/nueva/fecha/${dia.fecha}">✅ Añadir tarea para este día</a>
     </section>`;
 }

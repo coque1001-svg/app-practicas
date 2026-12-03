@@ -459,3 +459,37 @@ fieldset.prioridades legend { font-weight: 600; margin-bottom: 8px; }
 .opcion-prioridad.p-baja input:checked + span { border-color: #6b7280; background: #6b7280; }
 .opcion-prioridad input:focus-visible + span { outline: 3px solid var(--primario); outline-offset: 2px; }
 .bloque-tareas .btn { margin-bottom: 12px; }
+
+/* Tareas en el Inicio: marca en el calendario, lista del día y aviso */
+.cal-dia .marca-tarea {
+  position: absolute;
+  top: 6px;
+  left: calc(50% - 22px);
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  background: #d97706;
+  box-shadow: 0 0 0 2px var(--superficie);
+}
+h3.tareas-dia { font-size: 0.95rem; margin: 16px 0 8px; }
+.panel-dia .lista-tareas li { margin-bottom: 8px; }
+.btn-tarea { margin: 10px 0 0; border-color: #d97706; color: #b45309; }
+.aviso-tareas { display: block; text-decoration: none; color: inherit; background: #fef3c7; border-color: #f59e0b; }
+.aviso-tareas.urgente { background: #fee2e2; border-color: #dc2626; }
+/* Contador sobre la pestaña */
+.barra-inferior a { position: relative; }
+.barra-inferior .contador {
+  position: absolute;
+  top: 4px;
+  left: calc(50% + 6px);
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #dc2626;
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+}
