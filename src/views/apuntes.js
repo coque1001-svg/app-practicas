@@ -231,10 +231,29 @@ async function formulario(contenedor, a, inicial = {}) {
         <label for="texto">Apunte</label>
         <textarea id="texto" name="texto" class="texto-largo" maxlength="200000" placeholder="Lo que quieras guardar…">${esc(valores.texto)}</textarea>
         <div class="herramientas-texto">
+          <button class="btn" id="btn-pegar" type="button">📋 Pegar</button>
           <button class="btn" id="btn-pdf" type="button">📄 Texto desde un PDF</button>
           <input type="file" id="archivo-pdf" accept="application/pdf,.pdf" hidden>
         </div>
         <p class="ayuda" id="estado-pdf" role="status"></p>
+        <details class="guia-lens">
+          <summary>📷 ¿Apuntes a mano, una foto o una pizarra? Pásalos a texto</summary>
+          <p class="ayuda">Tu móvil ya sabe leer el texto de las fotos (también la letra a mano). Copia el texto y pégalo aquí con «📋 Pegar».</p>
+          <p><strong>Android (Google Lens)</strong></p>
+          <ol class="pasos">
+            <li>Haz la foto o ábrela en <strong>Google Fotos</strong>.</li>
+            <li>Pulsa <strong>Lens</strong> (o el icono de la cámara con lupa) y elige <strong>Texto</strong>.</li>
+            <li>Pulsa <strong>Seleccionar todo</strong> y después <strong>Copiar</strong>.</li>
+            <li>Vuelve aquí y pulsa <strong>📋 Pegar</strong>.</li>
+          </ol>
+          <p><strong>iPhone (Texto en vivo)</strong></p>
+          <ol class="pasos">
+            <li>Abre la foto en <strong>Fotos</strong> y pulsa el icono de <strong>Texto en vivo</strong> (abajo a la derecha).</li>
+            <li>Mantén pulsado el texto, elige <strong>Seleccionar todo</strong> y <strong>Copiar</strong>.</li>
+            <li>Vuelve aquí y pulsa <strong>📋 Pegar</strong>.</li>
+          </ol>
+          <p class="ayuda">Revisa el texto: con letra a mano puede haber errores. La foto no se guarda en la app.</p>
+        </details>
         <p class="aviso aviso-mini">⚠️ ${AVISO_PACIENTES} Tampoco importes documentos que los contengan.</p>
 
         <label for="fecha">Fecha <span class="obligatorio">*</span></label>
@@ -264,6 +283,7 @@ async function formulario(contenedor, a, inicial = {}) {
   const selSesion = form.querySelector('#sesionId');
   const selRotacion = form.querySelector('#rotacionId');
   prepararImportarPDF(form);
+  prepararPegar(form);
 
   // Al elegir una sesión se propone su rotación y, si es un apunte nuevo, su fecha (se pueden cambiar)
   selSesion.addEventListener('change', () => {
@@ -326,10 +346,8 @@ function prepararImportarPDF(form) {
           'Este PDF no tiene texto que se pueda leer (parece escaneado o una foto). Prueba a sacar el texto con Google Lens y pégalo aquí.';
         return;
       }
-      cajaTexto.value = cajaTexto.value.trim() ? `${cajaTexto.value.trim()}
-
-${texto}` : texto;
-      if (!cajaTitulo.value.trim()) cajaTitulo.value = archivo.name.replace(/.pdf$/i, '').replace(/[_-]+/g, ' ').trim().slice(0, 160);
+      cajaTexto.value = cajaTexto.value.trim() ? `${cajaTexto.value.trim()}\n\n${texto}` : texto;
+      if (!cajaTitulo.value.trim()) cajaTitulo.value = archivo.name.replace(/\.pdf$/i, '').replace(/[_-]+/g, ' ').trim().slice(0, 160);
       estado.textContent = `✅ Texto de ${paginas} página(s) añadido (${texto.length.toLocaleString('es-ES')} caracteres). Revísalo y quita lo que no necesites antes de guardar.`;
       cajaTexto.scrollIntoView({ block: 'center', behavior: 'smooth' });
     } catch (e) {
@@ -337,5 +355,43 @@ ${texto}` : texto;
     } finally {
       boton.disabled = false;
     }
+  });
+}
+
+/** Botón "Pegar": añade lo copiado (p. ej. desde Google Lens) donde esté el cursor, o al final. */
+function prepararPegar(form) {
+  const cajaTexto = form.querySelector('#texto');
+  // Recuerda dónde estaba el cursor antes de pulsar el botón (al pulsarlo, el cuadro pierde el foco)
+  let posicion = null;
+  cajaTexto.addEventListener('blur', () => {
+    posicion = [cajaTexto.selectionStart, cajaTexto.selectionEnd];
+  });
+  form.querySelector('#btn-pegar').addEventListener('click', async () => {
+    let pegado = '';
+    try {
+      pegado = await navigator.clipboard.readText();
+    } catch {
+      toast('El móvil no deja pegar con el botón: mantén pulsado el cuadro de texto y elige «Pegar».');
+      cajaTexto.focus();
+      return;
+    }
+    pegado = pegado.replace(/\r\n?/g, '\n').trim();
+    if (!pegado) {
+      toast('No hay nada copiado todavía.');
+      return;
+    }
+    const actual = cajaTexto.value;
+    const [ini, fin] = posicion && document.activeElement !== cajaTexto && actual ? posicion : [actual.length, actual.length];
+    const antes = actual.slice(0, ini);
+    const despues = actual.slice(fin);
+    // Lo pegado va en su propia línea, sin pegarse a las palabras de antes o de después
+    const separador = antes && !antes.endsWith('\n') ? '\n' : '';
+    const separadorFinal = despues && !despues.startsWith('\n') ? '\n' : '';
+    cajaTexto.value = antes + separador + pegado + separadorFinal + despues;
+    const cursor = (antes + separador + pegado).length;
+    cajaTexto.focus();
+    cajaTexto.setSelectionRange(cursor, cursor);
+    posicion = [cursor, cursor];
+    toast('Texto pegado. Revísalo antes de guardar.');
   });
 }
