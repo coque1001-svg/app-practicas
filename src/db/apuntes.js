@@ -61,3 +61,25 @@ export async function editarApunte(id, datos) {
 export function borrarApunte(id) {
   return db.aprendizajes.delete(id);
 }
+
+/** Texto en minúsculas y sin tildes, para buscar "osmolaridad" y encontrar "Osmolaridad". */
+export function normalizarBusqueda(t) {
+  return String(t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+}
+
+/**
+ * Filtra apuntes (sin tocar la base de datos).
+ *   texto:  palabras a buscar en título y texto (deben aparecer todas)
+ *   filtro: '' (todos) · 'sin' (sin sesión ni rotación) · 'rot:<id>' · 'ses:<id>'
+ */
+export function filtrarApuntes(apuntes, { texto = '', filtro = '' } = {}) {
+  const palabras = normalizarBusqueda(texto).split(/\s+/).filter(Boolean);
+  return apuntes.filter((a) => {
+    if (filtro === 'sin' && (a.sesionId || a.rotacionId)) return false;
+    if (filtro.startsWith('rot:') && a.rotacionId !== filtro.slice(4)) return false;
+    if (filtro.startsWith('ses:') && a.sesionId !== filtro.slice(4)) return false;
+    if (!palabras.length) return true;
+    const donde = normalizarBusqueda(`${a.titulo} ${a.texto}`);
+    return palabras.every((p) => donde.includes(p));
+  });
+}

@@ -2,7 +2,7 @@
 import 'fake-indexeddb/auto';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { db } from '../src/db/database.js';
-import { crearApunte, obtenerApunte, editarApunte, borrarApunte, listarApuntes, apuntesDe } from '../src/db/apuntes.js';
+import { crearApunte, obtenerApunte, editarApunte, borrarApunte, listarApuntes, apuntesDe, filtrarApuntes } from '../src/db/apuntes.js';
 import { crearRotacion, borrarRotacion, contarRelacionados } from '../src/db/rotaciones.js';
 import { crearSesion, borrarSesion, contarApuntesDeSesion } from '../src/db/sesiones.js';
 
@@ -47,5 +47,29 @@ describe('Apuntes', () => {
     expect(await obtenerApunte(a.id)).toMatchObject({ titulo: 'Importante', sesionId: null, rotacionId: r.id });
     await borrarRotacion(r.id);
     expect(await obtenerApunte(a.id)).toMatchObject({ titulo: 'Importante', sesionId: null, rotacionId: null });
+  });
+});
+
+describe('Buscar y filtrar apuntes', () => {
+  const lista = [
+    { id: '1', titulo: 'Cálculo de osmolaridad', texto: 'Vía periférica', sesionId: 's1', rotacionId: 'r1' },
+    { id: '2', titulo: 'Circuito', texto: 'Validación farmacéutica', sesionId: null, rotacionId: 'r1' },
+    { id: '3', titulo: 'Dudas', texto: 'Preguntar osmolaridad al tutor', sesionId: null, rotacionId: null },
+  ];
+  const ids = (r) => r.map((a) => a.id);
+
+  it('busca en título y texto, sin importar tildes ni mayúsculas', () => {
+    expect(ids(filtrarApuntes(lista, { texto: 'OSMOLARIDAD' }))).toEqual(['1', '3']);
+    expect(ids(filtrarApuntes(lista, { texto: 'calculo' }))).toEqual(['1']);
+    expect(ids(filtrarApuntes(lista, { texto: 'validacion farmaceutica' }))).toEqual(['2']);
+    expect(ids(filtrarApuntes(lista, { texto: 'osmolaridad tutor' }))).toEqual(['3']);
+    expect(ids(filtrarApuntes(lista, { texto: '   ' }))).toEqual(['1', '2', '3']);
+  });
+
+  it('filtra por rotación, sesión o sin clasificar, y combina con la búsqueda', () => {
+    expect(ids(filtrarApuntes(lista, { filtro: 'rot:r1' }))).toEqual(['1', '2']);
+    expect(ids(filtrarApuntes(lista, { filtro: 'ses:s1' }))).toEqual(['1']);
+    expect(ids(filtrarApuntes(lista, { filtro: 'sin' }))).toEqual(['3']);
+    expect(ids(filtrarApuntes(lista, { filtro: 'rot:r1', texto: 'osmolaridad' }))).toEqual(['1']);
   });
 });

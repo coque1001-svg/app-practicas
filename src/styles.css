@@ -407,3 +407,8 @@ textarea.texto-largo { min-height: 220px; }
 .tarjeta > .btn { margin-top: 14px; }
 h2.seccion { font-size: 1.05rem; margin: 26px 0 10px; }
 .boton-final { margin-top: 36px; }
+
+/* Buscador y filtro de Apuntes */
+.buscador { display: grid; gap: 10px; margin-top: 16px; }
+.buscador input, .buscador select { margin: 0; }
+#cuenta { margin: 10px 2px 0; }

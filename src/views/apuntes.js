@@ -12,7 +12,7 @@ import { hoyISO } from '../export/compartir.js';
 import { ir } from '../router.js';
 import { listarRotaciones } from '../db/rotaciones.js';
 import { listarSesiones } from '../db/sesiones.js';
-import { listarApuntes, obtenerApunte, crearApunte, editarApunte, borrarApunte, validarApunte } from '../db/apuntes.js';
+import { listarApuntes, obtenerApunte, crearApunte, editarApunte, borrarApunte, validarApunte, filtrarApuntes } from '../db/apuntes.js';
 
 export async function vistaApuntes(contenedor, partes) {
   const [id, accion, valor] = partes;
@@ -79,19 +79,77 @@ export function listaApuntesHTML(apuntes, { n = null, sesiones = null, vacio = '
   return `<ul class="lista">${elementos}</ul>`;
 }
 
+// Búsqueda y filtro de la lista: se recuerdan mientras la app está abierta
+const busqueda = { texto: '', filtro: '' };
+
 async function lista(contenedor) {
   const [apuntes, n] = await Promise.all([listarApuntes(), nombres()]);
+
+  if (!apuntes.length) {
+    contenedor.innerHTML = `
+      ${cabecera('Apuntes')}
+      <main>
+        <a class="btn btn-primario" href="#/apuntes/nuevo">+ Nuevo apunte</a>
+        <div class="vacio"><div class="grande">📝</div><p>Aún no tienes apuntes.<br>Guarda aquí lo que aprendes en cada sesión y rotación.</p></div>
+      </main>`;
+    return;
+  }
+
+  // Opciones del filtro: solo rotaciones y sesiones que tienen algún apunte
+  const conApuntes = (campo) => new Set(apuntes.map((a) => a[campo]).filter(Boolean));
+  const rotUsadas = conApuntes('rotacionId');
+  const sesUsadas = conApuntes('sesionId');
+  const opcionesRot = n.rotaciones
+    .filter((r) => rotUsadas.has(r.id))
+    .map((r) => `<option value="rot:${esc(r.id)}">🏥 ${esc(r.nombre)}</option>`)
+    .join('');
+  const opcionesSes = [...n.sesiones]
+    .filter((s) => sesUsadas.has(s.id))
+    .sort((x, y) => y.fecha.localeCompare(x.fecha))
+    .map((s) => `<option value="ses:${esc(s.id)}">${fechaLegible(s.fecha)} · ${esc(s.titulo)}</option>`)
+    .join('');
+  const haySinClasificar = apuntes.some((a) => !a.sesionId && !a.rotacionId);
+  // Si el filtro guardado ya no existe (p. ej. se borró la sesión), se vuelve a "Todos"
+  const valoresValidos = ['', ...(haySinClasificar ? ['sin'] : []), ...[...rotUsadas].map((id) => `rot:${id}`), ...[...sesUsadas].map((id) => `ses:${id}`)];
+  if (!valoresValidos.includes(busqueda.filtro)) busqueda.filtro = '';
 
   contenedor.innerHTML = `
     ${cabecera('Apuntes')}
     <main>
       <a class="btn btn-primario" href="#/apuntes/nuevo">+ Nuevo apunte</a>
-      ${
-        apuntes.length
-          ? listaApuntesHTML(apuntes, { n })
-          : `<div class="vacio"><div class="grande">📝</div><p>Aún no tienes apuntes.<br>Guarda aquí lo que aprendes en cada sesión y rotación.</p></div>`
-      }
+      <div class="buscador">
+        <input id="buscar" type="search" placeholder="🔍 Buscar en los apuntes" value="${esc(busqueda.texto)}" autocomplete="off" aria-label="Buscar en los apuntes">
+        <select id="filtro" aria-label="Filtrar apuntes">
+          <option value="">Todos los apuntes</option>
+          ${haySinClasificar ? '<option value="sin">Sin clasificar</option>' : ''}
+          ${opcionesRot ? `<optgroup label="Rotación">${opcionesRot}</optgroup>` : ''}
+          ${opcionesSes ? `<optgroup label="Sesión de formación">${opcionesSes}</optgroup>` : ''}
+        </select>
+      </div>
+      <p class="ayuda" id="cuenta"></p>
+      <div id="resultados"></div>
     </main>`;
+
+  const campoBuscar = contenedor.querySelector('#buscar');
+  const selFiltro = contenedor.querySelector('#filtro');
+  selFiltro.value = busqueda.filtro;
+
+  const pintar = () => {
+    busqueda.texto = campoBuscar.value;
+    busqueda.filtro = selFiltro.value;
+    const elegidos = filtrarApuntes(apuntes, busqueda);
+    const filtrando = busqueda.texto.trim() || busqueda.filtro;
+    contenedor.querySelector('#cuenta').textContent = filtrando
+      ? `${elegidos.length} de ${apuntes.length} apuntes`
+      : `${apuntes.length} apuntes`;
+    contenedor.querySelector('#resultados').innerHTML = listaApuntesHTML(elegidos, {
+      n,
+      vacio: 'Ningún apunte coincide con la búsqueda.',
+    });
+  };
+  campoBuscar.addEventListener('input', pintar);
+  selFiltro.addEventListener('change', pintar);
+  pintar();
 }
 
 async function ficha(contenedor, a) {
