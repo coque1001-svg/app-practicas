@@ -78,13 +78,15 @@ describe('Rotaciones', () => {
     await expect(crearRotacion({ ...base, horarios: [t('2026-10-01', '2026-10-10'), t('2026-10-10', '2026-10-20')] })).rejects.toThrow('solapa');
   });
 
-  it('al borrar, elimina también lo que apunta a esa rotación', async () => {
+  it('al borrar, conserva sus apuntes (quedan sin rotación) y no toca los de otras', async () => {
     const r = await crearRotacion({ nombre: 'Borrable' });
     const otra = await crearRotacion({ nombre: 'Otra' });
     await db.aprendizajes.add(registroNuevo({ fecha: '2026-12-01', rotacionId: r.id, texto: 'x', etiquetas: [] }));
     await db.aprendizajes.add(registroNuevo({ fecha: '2026-12-01', rotacionId: otra.id, texto: 'y', etiquetas: [] }));
     await borrarRotacion(r.id);
     expect(await obtenerRotacion(r.id)).toBeUndefined();
-    expect(await db.aprendizajes.count()).toBe(1);
+    expect(await db.aprendizajes.count()).toBe(2);
+    expect(await db.aprendizajes.where('rotacionId').equals(otra.id).count()).toBe(1);
+    expect((await db.aprendizajes.filter((a) => a.texto === 'x').first()).rotacionId).toBeNull();
   });
 });

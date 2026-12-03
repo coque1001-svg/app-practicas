@@ -111,8 +111,27 @@ describe('Copia de seguridad', () => {
 
     // Rotación: todo igual + tipo y horarios por defecto
     expect(await db.rotaciones.toArray()).toEqual([{ ...original.datos.rotaciones[0], tipo: 'rotacion', horarios: [] }]);
+    // Apuntes: todo igual + título vacío y sin sesión (formato 3)
+    expect(await db.aprendizajes.toArray()).toEqual([{ ...original.datos.aprendizajes[0], titulo: '', sesionId: null }]);
     // El resto de módulos, idénticos
-    for (const m of ['horas', 'tareas', 'aprendizajes']) {
+    for (const m of ['horas', 'tareas']) {
+      expect(await db.table(m).toArray()).toEqual(original.datos[m]);
+    }
+  });
+
+  it('importa una copia antigua (formato 2) sin perder nada', async () => {
+    const texto = readFileSync(new URL('./ejemplos/copia-formato-2.json', import.meta.url), 'utf8');
+    const original = JSON.parse(texto);
+    const copia = leerCopia(texto);
+    expect(copia.formatVersion).toBe(FORMAT_VERSION);
+    await importarCopia(copia);
+
+    // Apuntes: todo igual + título vacío y sin sesión
+    expect(await db.aprendizajes.toArray()).toEqual(
+      original.datos.aprendizajes.map((a) => ({ ...a, titulo: '', sesionId: null })),
+    );
+    // El resto de módulos, idénticos
+    for (const m of ['rotaciones', 'horas', 'tareas', 'festivos', 'eventos']) {
       expect(await db.table(m).toArray()).toEqual(original.datos[m]);
     }
   });

@@ -27,13 +27,14 @@ describe('Migración de la base de datos v1 → v2', () => {
     // 2) Se abre con el código actual de la app (versión 2) → se ejecuta la migración
     const { db } = await import('../src/db/database.js');
     await db.open();
-    expect(db.verno).toBe(2);
+    expect(db.verno).toBeGreaterThanOrEqual(2);
 
     // 3) Nada se pierde ni cambia, salvo los campos nuevos de la rotación
     expect(await db.rotaciones.get('r1')).toEqual({ ...rot, tipo: 'rotacion', horarios: [] });
     expect(await db.horas.toArray()).toEqual([hora]);
     expect(await db.tareas.toArray()).toEqual([tarea]);
-    expect(await db.aprendizajes.toArray()).toEqual([apr]);
+    // (desde la versión 3 los apuntes ganan además título y sesión)
+    expect(await db.aprendizajes.toArray()).toEqual([{ ...apr, titulo: '', sesionId: null }]);
     // Tablas nuevas, vacías
     expect(await db.festivos.count()).toBe(0);
     expect(await db.eventos.count()).toBe(0);

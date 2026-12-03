@@ -4,7 +4,7 @@
 // REGLA: nunca modificar una versión ya publicada. Para cambiar algo,
 // añadir una versión nueva con su migración (.upgrade) y su test.
 import Dexie from 'dexie';
-import { rotacionAFormato2 } from './modelo.js';
+import { rotacionAFormato2, apunteAFormato3 } from './modelo.js';
 
 export const db = new Dexie('mis-practicas');
 
@@ -36,5 +36,19 @@ db.version(2)
   .upgrade((tx) =>
     tx.table('rotaciones').toCollection().modify((r) => {
       rotacionAFormato2(r);
+    }),
+  );
+
+// Versión 3: "Apuntes" (en pantalla; la tabla sigue llamándose aprendizajes para no mover datos).
+//   aprendizajes: + titulo, + sesionId (o null; índice nuevo para ver los apuntes de una sesión).
+//                 rotacionId pasa a ser opcional (null = sin rotación).
+// Los registros que ya existían ganan titulo '' y sesionId null; nada más cambia.
+db.version(3)
+  .stores({
+    aprendizajes: 'id, fecha, rotacionId, sesionId',
+  })
+  .upgrade((tx) =>
+    tx.table('aprendizajes').toCollection().modify((a) => {
+      apunteAFormato3(a);
     }),
   );

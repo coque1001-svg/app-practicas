@@ -4,7 +4,7 @@
  * Versión del FORMATO de datos (no de la app). Si algún día cambia la forma
  * de guardar algo, se sube este número y el importador convierte lo antiguo.
  */
-export const FORMAT_VERSION = 2;
+export const FORMAT_VERSION = 3;
 
 /** Tipos de rotación. */
 export const TIPOS_ROTACION = { troncal: 'Troncal', rotacion: 'Rotación' };
@@ -20,6 +20,19 @@ export function rotacionAFormato2(r) {
   return r;
 }
 
+/**
+ * Lleva un apunte (tabla aprendizajes) al formato 3 (modifica el objeto):
+ * gana título y sesión; rotación y sesión vacías quedan en null.
+ * La usan la migración de la base de datos y la importación de copias antiguas.
+ */
+export function apunteAFormato3(a) {
+  if (typeof a.titulo !== 'string') a.titulo = '';
+  if (!a.sesionId) a.sesionId = null;
+  if (!a.rotacionId) a.rotacionId = null;
+  if (!Array.isArray(a.etiquetas)) a.etiquetas = [];
+  return a;
+}
+
 /** Módulos con datos. Cada uno es una tabla y se puede exportar por separado. */
 export const MODULOS = ['rotaciones', 'horas', 'tareas', 'aprendizajes', 'festivos', 'eventos'];
 
@@ -27,7 +40,7 @@ export const NOMBRES_MODULOS = {
   rotaciones: 'Rotaciones',
   horas: 'Horas',
   tareas: 'Tareas',
-  aprendizajes: 'Aprendizajes',
+  aprendizajes: 'Apuntes', // la tabla conserva su nombre original
   festivos: 'Festivos',
   eventos: 'Sesiones de formación',
 };

@@ -395,3 +395,9 @@ form .btn-primario { margin-top: 18px; }
 /* Campo de hora con teclado numérico */
 .campo-hora { font-variant-numeric: tabular-nums; }
 .campo-hora.hora-mal { border-color: var(--peligro); outline-color: var(--peligro); }
+
+/* Apuntes */
+.lista .resumen { margin-top: 4px; font-size: 0.88rem; }
+.texto-apunte { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.55; }
+textarea.texto-largo { min-height: 220px; }
+.datos dd a { color: var(--primario); }

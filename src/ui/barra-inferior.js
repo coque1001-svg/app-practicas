@@ -9,7 +9,7 @@ const ENLACES = [
   { ruta: 'rotaciones', texto: 'Rotaciones', icono: svg('<path d="M4 21V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v16"/><path d="M12 7v6M9 10h6"/><path d="M2 21h20"/>') },
   { ruta: 'horas', texto: 'Horas', icono: svg('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>') },
   { ruta: 'tareas', texto: 'Tareas', icono: svg('<path d="M9 11l2 2 4-4"/><rect x="4" y="4" width="16" height="16" rx="2"/>') },
-  { ruta: 'aprendizajes', texto: 'Aprendizajes', icono: svg('<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/><path d="M9 8h6"/>') },
+  { ruta: 'apuntes', texto: 'Apuntes', icono: svg('<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/><path d="M9 8h6"/>') },
 ];
 
 /** Crea la barra una sola vez. */

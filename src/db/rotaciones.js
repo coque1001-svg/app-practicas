@@ -81,25 +81,30 @@ export async function editarRotacion(id, datos) {
   if (!actualizados) throw new Error('La rotación ya no existe.');
 }
 
-/** Cuántos registros de otros módulos apuntan a esta rotación. */
+/**
+ * Cuántos registros de otros módulos apuntan a esta rotación.
+ * horas y tareas se borrarían con ella; apuntes y sesiones se conservan (sin rotación).
+ */
 export async function contarRelacionados(id) {
-  const [horas, tareas, aprendizajes] = await Promise.all([
+  const [horas, tareas, apuntes, sesiones] = await Promise.all([
     db.horas.where('rotacionId').equals(id).count(),
     db.tareas.where('rotacionId').equals(id).count(),
     db.aprendizajes.where('rotacionId').equals(id).count(),
+    db.eventos.where('rotacionId').equals(id).count(),
   ]);
-  return { horas, tareas, aprendizajes, total: horas + tareas + aprendizajes };
+  return { horas, tareas, apuntes, sesiones, seBorran: horas + tareas };
 }
 
 /**
  * Borra la rotación y lo que dependa de ella, todo o nada.
- * Las sesiones de formación no se borran: solo dejan de estar ligadas a la rotación.
+ * Los apuntes y las sesiones de formación NO se borran (son material de estudio):
+ * solo dejan de estar ligados a la rotación.
  */
 export function borrarRotacion(id) {
   return db.transaction('rw', [db.rotaciones, db.horas, db.tareas, db.aprendizajes, db.eventos], async () => {
     await db.horas.where('rotacionId').equals(id).delete();
     await db.tareas.where('rotacionId').equals(id).delete();
-    await db.aprendizajes.where('rotacionId').equals(id).delete();
+    await db.aprendizajes.where('rotacionId').equals(id).modify({ rotacionId: null });
     await db.eventos.where('rotacionId').equals(id).modify({ rotacionId: null });
     await db.rotaciones.delete(id);
   });

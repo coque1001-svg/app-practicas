@@ -58,6 +58,15 @@ export async function editarSesion(id, datos) {
   if (!actualizados) throw new Error('La sesión ya no existe.');
 }
 
+/** Borra la sesión. Sus apuntes NO se borran: solo dejan de estar ligados a ella. */
 export function borrarSesion(id) {
-  return db.eventos.delete(id);
+  return db.transaction('rw', db.eventos, db.aprendizajes, async () => {
+    await db.aprendizajes.where('sesionId').equals(id).modify({ sesionId: null });
+    await db.eventos.delete(id);
+  });
+}
+
+/** Cuántos apuntes tiene una sesión (para avisar antes de borrarla). */
+export function contarApuntesDeSesion(id) {
+  return db.aprendizajes.where('sesionId').equals(id).count();
 }

@@ -58,18 +58,18 @@ scripts/               utilidades (generar iconos: npm run iconos)
 public/                iconos de la app
 ```
 
-## Formato de la copia de seguridad (versión 2)
+## Formato de la copia de seguridad (versión 3)
 
 ```json
-{"app":"mis-practicas","formatVersion":2,"exportedAt":"…","modulos":["rotaciones",…],"datos":{"rotaciones":[…],…}}
+{"app":"mis-practicas","formatVersion":3,"exportedAt":"…","modulos":["rotaciones",…],"datos":{"rotaciones":[…],…}}
 ```
 
-Módulos: `rotaciones`, `horas`, `tareas`, `aprendizajes`, `festivos` y `eventos` (sesiones de formación).
-Todo registro lleva `id` (UUID), `createdAt` y `updatedAt`. Las relaciones van por ID (`rotacionId`).
+Módulos: `rotaciones`, `horas`, `tareas`, `aprendizajes` (apuntes), `festivos` y `eventos` (sesiones de formación).
+Todo registro lleva `id` (UUID), `createdAt` y `updatedAt`. Las relaciones van por ID (`rotacionId`, `sesionId`).
 Si el formato cambia, se sube `formatVersion` y el importador seguirá leyendo las versiones antiguas
 (cada versión antigua tiene un archivo de ejemplo en `tests/ejemplos/` y su test).
 
-Versiones: **1** (inicial) → **2** (rotaciones con `tipo` troncal/rotación y `horarios`; festivos y sesiones).
+Versiones: **1** (inicial) → **2** (rotaciones con `tipo` troncal/rotación y `horarios`; festivos y sesiones) → **3** (apuntes con `titulo` y `sesionId`; al borrar una sesión o rotación, sus apuntes se conservan).
 
 ## Publicación en GitHub Pages
 

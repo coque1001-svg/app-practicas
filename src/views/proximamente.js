@@ -10,6 +10,3 @@ export function vistaTareas(contenedor) {
   contenedor.innerHTML = pantallaProximamente('Tareas', '✅', 'Aquí apuntarás tareas y dudas pendientes, con fecha límite opcional.');
 }
 
-export function vistaAprendizajes(contenedor) {
-  contenedor.innerHTML = pantallaProximamente('Aprendizajes', '📘', 'Aquí guardarás lo que aprendes cada día, ligado a su rotación y con etiquetas.');
-}

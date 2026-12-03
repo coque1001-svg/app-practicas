@@ -1,6 +1,6 @@
 // Copia de seguridad: exportar a JSON (todo o por módulos) e importar.
 import { db } from '../db/database.js';
-import { FORMAT_VERSION, MODULOS, rotacionAFormato2 } from '../db/modelo.js';
+import { FORMAT_VERSION, MODULOS, rotacionAFormato2, apunteAFormato3 } from '../db/modelo.js';
 
 const ID_APP = 'mis-practicas';
 
@@ -38,6 +38,14 @@ function migrar(copia) {
       for (const r of rotaciones) if (r && typeof r === 'object') rotacionAFormato2(r);
     }
     copia.formatVersion = 2;
+  }
+  if (copia.formatVersion === 2) {
+    // 2 → 3: los apuntes (tabla aprendizajes) ganan título y sesión
+    const apuntes = copia.datos?.aprendizajes;
+    if (Array.isArray(apuntes)) {
+      for (const a of apuntes) if (a && typeof a === 'object') apunteAFormato3(a);
+    }
+    copia.formatVersion = 3;
   }
   return copia;
 }

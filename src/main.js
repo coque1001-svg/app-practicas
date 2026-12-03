@@ -5,7 +5,8 @@ import './ui/instalacion.js'; // empieza a escuchar el aviso de instalación de 
 import { iniciarRouter } from './router.js';
 import { crearBarraInferior, marcarActivo } from './ui/barra-inferior.js';
 import { vistaRotaciones } from './views/rotaciones.js';
-import { vistaHoras, vistaTareas, vistaAprendizajes } from './views/proximamente.js';
+import { vistaHoras, vistaTareas } from './views/proximamente.js';
+import { vistaApuntes } from './views/apuntes.js';
 import { vistaAjustes } from './views/ajustes.js';
 import { vistaFestivos } from './views/festivos.js';
 import { vistaInicio } from './views/inicio.js';
@@ -21,7 +22,7 @@ const rutas = {
   rotaciones: vistaRotaciones,
   horas: vistaHoras,
   tareas: vistaTareas,
-  aprendizajes: vistaAprendizajes,
+  apuntes: vistaApuntes,
   ajustes: vistaAjustes,
   festivos: vistaFestivos,
   sesiones: vistaSesiones,

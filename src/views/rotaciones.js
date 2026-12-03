@@ -88,8 +88,11 @@ function detalle(contenedor, r) {
   contenedor.querySelector('#borrar').addEventListener('click', async () => {
     const rel = await contarRelacionados(r.id);
     let mensaje = `¿Borrar la rotación «${r.nombre}»? No se puede deshacer.`;
-    if (rel.total) {
-      mensaje += `\n\nTambién se borrarán ${rel.horas} registros de horas, ${rel.tareas} tareas y ${rel.aprendizajes} aprendizajes asociados.`;
+    if (rel.seBorran) {
+      mensaje += `\n\nTambién se borrarán ${rel.horas} registros de horas y ${rel.tareas} tareas asociados.`;
+    }
+    if (rel.apuntes || rel.sesiones) {
+      mensaje += `\n\nSe conservan ${rel.apuntes} apuntes y ${rel.sesiones} sesiones, que quedarán sin rotación.`;
     }
     if (!confirm(mensaje)) return;
     await borrarRotacion(r.id);
