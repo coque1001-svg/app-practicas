@@ -362,3 +362,22 @@ form .btn-primario { margin-top: 18px; }
 .agenda .es-sesion .hora, .agenda .es-sesion .muestra { margin-top: 3px; }
 .agenda small { color: var(--texto-suave); }
 .btn-sesion { margin: 12px 0 0; border-color: var(--sesion); color: var(--sesion); }
+
+/* Aviso de versión nueva (encima de la barra inferior) */
+.aviso-version {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: calc(var(--alto-barra) + env(safe-area-inset-bottom) + 12px);
+  z-index: 30;
+  max-width: 616px;
+  margin: 0 auto;
+  padding: 14px 14px 4px;
+  border-radius: var(--radio);
+  background: var(--superficie);
+  border: 2px solid var(--primario);
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.25);
+}
+.aviso-version p { margin: 0 0 10px; }
+.aviso-version span { color: var(--texto-suave); font-size: 0.9rem; }
+.aviso-version-botones { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }

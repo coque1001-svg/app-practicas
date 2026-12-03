@@ -1,5 +1,5 @@
 // Punto de arranque de la app
-import { registerSW } from 'virtual:pwa-register';
+import { iniciarActualizaciones } from './ui/actualizacion.js';
 import './styles.css';
 import './ui/instalacion.js'; // empieza a escuchar el aviso de instalación de Android cuanto antes
 import { iniciarRouter } from './router.js';
@@ -29,5 +29,5 @@ const rutas = {
 
 iniciarRouter(contenido, rutas, (modulo) => marcarActivo(barra, modulo));
 
-// Service worker: permite que la app funcione sin conexión tras la primera carga
-registerSW({ immediate: true });
+// Service worker: la app funciona sin conexión tras la primera carga, y avisa cuando hay versión nueva
+iniciarActualizaciones();

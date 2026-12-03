@@ -16,7 +16,8 @@ export default defineConfig({
   base: './',
   plugins: [
     VitePWA({
-      registerType: 'autoUpdate',
+      // 'prompt': la versión nueva espera a que el usuario pulse "Reiniciar ahora" (regla 4)
+      registerType: 'prompt',
       injectRegister: false, // lo registramos nosotros en src/main.js
       includeAssets: ['apple-touch-icon.png'],
       manifest: {

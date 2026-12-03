@@ -27,3 +27,4 @@ Registro breve de por qué se eligió cada cosa. Lo principal está en `CLAUDE.m
 | 2026-12-03 | Días con sesiones marcados con un punto rojo junto al número (elegida entre punto, aviso con número y birrete) | Discreto y visible; el detalle está en la lista del día. Se puede cambiar más adelante. |
 | 2026-12-03 | Al borrar una rotación, sus sesiones se conservan como sesiones generales (`rotacionId = null`) | Una sesión a la que asististe sigue siendo válida aunque borres la rotación. |
 | 2026-12-03 | Festivos, sábados y domingos en gris, sin tachar | Preferencia del usuario. |
+| 2026-12-03 | Actualizaciones con aviso (`registerType: 'prompt'`): la versión nueva se descarga sola pero solo se activa al pulsar «Reiniciar ahora»; se comprueba al volver a la app y cada hora | Regla 4: no perder nunca lo que se esté escribiendo. En iPhone hace falta pedir la comprobación. |
