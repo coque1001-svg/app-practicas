@@ -47,30 +47,34 @@ Abre la dirección que aparece, espera un momento, y en Chrome: `F12` → pesta�
 
 ```
 src/main.js            arranque y lista de pantallas
-src/router.js          navegación (#/rotaciones, #/ajustes…)
+src/router.js          navegación (#/inicio, #/rotaciones, #/ajustes…)
 src/styles.css         estilos (claro/oscuro automático)
 src/ui/                piezas comunes (cabecera, barra inferior, instalación)
 src/views/             pantallas
-src/db/                base de datos local (Dexie) y modelo de datos
+src/db/                base de datos local (Dexie), modelo de datos y lógica del calendario
 src/export/            copia de seguridad y compartir
-tests/                 pruebas automáticas
+tests/                 pruebas automáticas (tests/ejemplos: copias de versiones antiguas)
 scripts/               utilidades (generar iconos: npm run iconos)
 public/                iconos de la app
 ```
 
-## Formato de la copia de seguridad (versión 1)
+## Formato de la copia de seguridad (versión 2)
 
 ```json
-{"app":"mis-practicas","formatVersion":1,"exportedAt":"…","modulos":["rotaciones",…],"datos":{"rotaciones":[…],…}}
+{"app":"mis-practicas","formatVersion":2,"exportedAt":"…","modulos":["rotaciones",…],"datos":{"rotaciones":[…],…}}
 ```
 
+Módulos: `rotaciones`, `horas`, `tareas`, `aprendizajes`, `festivos` y `eventos` (sesiones de formación).
 Todo registro lleva `id` (UUID), `createdAt` y `updatedAt`. Las relaciones van por ID (`rotacionId`).
-Si el formato cambia, se sube `formatVersion` y el importador seguirá leyendo las versiones antiguas.
+Si el formato cambia, se sube `formatVersion` y el importador seguirá leyendo las versiones antiguas
+(cada versión antigua tiene un archivo de ejemplo en `tests/ejemplos/` y su test).
+
+Versiones: **1** (inicial) → **2** (rotaciones con `tipo` troncal/rotación y `horarios`; festivos y sesiones).
 
 ## Publicación en GitHub Pages
 
 - Repositorio: `app-practicas` (público), rama `main`.
 - Cada `git push` a `main` lanza `.github/workflows/deploy.yml`: instala, **ejecuta las pruebas**, compila y publica. Si las pruebas fallan, no se publica.
 - Activar una sola vez en GitHub: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
-- Dirección: `https://TU_USUARIO.github.io/app-practicas/`
-- En el móvil, instálala desde **Ajustes → Añadir a pantalla de inicio** (Safari en iPhone, Chrome en Android).
+- Dirección: `https://TU_USUARIO.github.io/app-practicas/` (no cambiarla: las apps instaladas perderían sus datos)
+- En el móvil, instálala desde **Inicio → ⚙️ Ajustes → Añadir a pantalla de inicio** (Safari en iPhone, Chrome en Android).
