@@ -4,6 +4,9 @@ La app muestra en ⚙️ Ajustes las novedades de las últimas versiones, leída
 Formato: un título `## versión — fecha` por versión (la más nueva arriba) y una línea `- ` por cambio, en lenguaje sencillo.
 La versión de arriba debe coincidir con la de `package.json` (lo comprueba un test).
 
+## 0.8.1 — 2026-12-04
+- Calendario: si dos rotaciones coinciden el mismo día, la franja de color se reparte y se ven las dos (antes solo salía una).
+
 ## 0.8.0 — 2026-12-04
 - Etiquetas en los apuntes (por ejemplo ECOE, ANTIBIÓTICOS…): se añaden escribiendo o tocando una que ya hayas usado. Se guardan siempre en mayúsculas, así «ecoe» y «ECOE» son la misma.
 - ⭐ en cada apunte: se marca o quita con un toque en la lista, en la ficha o junto al título al editarlo.
