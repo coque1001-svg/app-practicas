@@ -493,3 +493,57 @@ h3.tareas-dia { font-size: 0.95rem; margin: 16px 0 8px; }
   line-height: 18px;
   text-align: center;
 }
+
+/* Apuntes: etiquetas (chips) y ⭐ */
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 2px; align-items: center; }
+.chip {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 10px; border-radius: 999px;
+  background: #e0f2f1; color: #115e59; font-size: 0.82rem; font-weight: 600; line-height: 1.4;
+  border: 1px solid transparent;
+}
+.chip small { font-weight: 400; opacity: 0.75; }
+button.chip { cursor: pointer; font-family: inherit; }
+.chip-filtro { background: var(--superficie); border-color: var(--borde); color: inherit; min-height: 36px; padding: 4px 12px; font-size: 0.9rem; }
+.chip-filtro[aria-pressed="true"] { background: var(--primario); border-color: var(--primario); color: #fff; }
+.filtro-chips { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0 6px; margin: 8px 0 0; scrollbar-width: none; }
+.filtro-chips .chip { flex: none; }
+.chip-elegida { padding-right: 4px; font-size: 0.9rem; }
+.chip-elegida button {
+  border: 0; background: none; color: inherit; font-size: 1.2rem; line-height: 1;
+  width: 30px; height: 30px; border-radius: 50%; cursor: pointer;
+}
+.editor-etiquetas .fila-etiqueta { display: flex; gap: 8px; align-items: stretch; }
+.editor-etiquetas .fila-etiqueta input { flex: 1; min-width: 0; }
+.editor-etiquetas .btn-mini { width: auto; margin: 0; padding: 0 16px; }
+.sugerencias .ayuda { margin: 0 2px 0 0; font-size: 0.85rem; }
+.sugerencias .chip-filtro { min-height: 34px; }
+
+/* Lista de apuntes: la tarjeta es la fila (texto + ⭐ a la derecha) */
+.lista-apuntes li {
+  display: flex; align-items: flex-start;
+  background: var(--superficie); border: 1px solid var(--borde); border-radius: var(--radio);
+  margin-bottom: 10px; overflow: hidden;
+}
+.lista-apuntes li > a { flex: 1; min-width: 0; background: none; border: 0; border-radius: 0; margin: 0; padding-right: 4px; }
+.estrella {
+  flex: none; width: 52px; height: 52px; margin: 4px 4px 0 0;
+  border: 0; background: none; border-radius: 50%; cursor: pointer;
+  font-size: 1.6rem; line-height: 1; color: #9ca3af;
+}
+.estrella.activa { color: inherit; }
+.estrella:active { background: rgba(0, 0, 0, 0.06); }
+.ficha-apunte-arriba { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin: -6px -6px 4px 0; }
+.ficha-apunte-arriba .chips { margin-top: 10px; }
+
+/* ⭐ en el formulario, junto al título */
+.fila-titulo { display: flex; gap: 8px; align-items: center; }
+.fila-titulo input[name="titulo"] { flex: 1; min-width: 0; }
+.estrella-form { position: relative; flex: none; width: 52px; height: 52px; margin: 0; cursor: pointer; }
+.estrella-form input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.estrella-form span { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; font-size: 1.7rem; color: #9ca3af; border-radius: 50%; }
+.estrella-form span::before { content: '☆'; }
+.estrella-form input:checked + span { color: inherit; }
+.estrella-form input:checked + span::before { content: '⭐'; }
+.estrella-form input:focus-visible + span { outline: 3px solid var(--primario); }
+.chip-enlace { min-height: 36px; padding: 4px 12px; font-size: 0.9rem; }

@@ -9,7 +9,7 @@ import { ir } from '../router.js';
 import { listarRotaciones, obtenerRotacion } from '../db/rotaciones.js';
 import { apuntesDe } from '../db/apuntes.js';
 import { elegirDia } from './inicio.js';
-import { listaApuntesHTML } from './apuntes.js';
+import { listaApuntesHTML, activarEstrellas } from './apuntes.js';
 import { tareasDe } from '../db/tareas.js';
 import { seccionTareasHTML, activarCasillas } from './tareas.js';
 import {
@@ -73,6 +73,7 @@ async function ficha(contenedor, s) {
 
   // Al marcar una tarea, se vuelve a pintar la ficha (pasa a Hechas o vuelve a Pendientes)
   activarCasillas(contenedor.querySelector('.bloque-tareas'), () => setTimeout(() => ficha(contenedor, s), 350));
+  activarEstrellas(contenedor.querySelector('main')); // ⭐ de los apuntes
 }
 
 async function formulario(contenedor, s, fechaInicial = '') {

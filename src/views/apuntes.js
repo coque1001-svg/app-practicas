@@ -14,7 +14,10 @@ import { exportarApuntesElegidos } from './exportar-claude.js';
 import { tomarCompartido } from '../ui/compartido.js';
 import { listarRotaciones } from '../db/rotaciones.js';
 import { listarSesiones } from '../db/sesiones.js';
-import { listarApuntes, obtenerApunte, crearApunte, editarApunte, borrarApunte, validarApunte, filtrarApuntes } from '../db/apuntes.js';
+import {
+  listarApuntes, obtenerApunte, crearApunte, editarApunte, borrarApunte, validarApunte, filtrarApuntes,
+  marcarRepasar, todasLasEtiquetas, limpiarEtiquetas, normalizarBusqueda, MAX_ETIQUETAS, MAX_LARGO_ETIQUETA,
+} from '../db/apuntes.js';
 
 export async function vistaApuntes(contenedor, partes) {
   const [id, accion, valor] = partes;
@@ -58,10 +61,50 @@ function resumen(textoLargo, max = 110) {
   return t.length > max ? `${t.slice(0, max)}…` : t;
 }
 
+/** Etiquetas de un apunte como "pastillas" pequeñas. */
+function chipsHTML(etiquetas) {
+  if (!etiquetas?.length) return '';
+  return `<div class="chips">${etiquetas.map((e) => `<span class="chip">${esc(e)}</span>`).join('')}</div>`;
+}
+
+/** Botón ⭐ de un apunte (encendida = para repasar). */
+function botonEstrella(a) {
+  const on = Boolean(a.repasar);
+  return `<button type="button" class="estrella${on ? ' activa' : ''}" data-estrella="${esc(a.id)}"
+    aria-pressed="${on}" aria-label="Estrella" title="Estrella">${on ? '⭐' : '☆'}</button>`;
+}
+
+/**
+ * Hace que las ⭐ de dentro de "zona" se marquen o quiten con un toque.
+ * "zona" debe ser un elemento nuevo en cada pintado (p. ej. el <main>), para no acumular escuchas.
+ * alCambiar(id, valor) es opcional (p. ej. para volver a filtrar la lista).
+ */
+export function activarEstrellas(zona, alCambiar) {
+  if (!zona) return;
+  zona.addEventListener('click', async (e) => {
+    const boton = e.target.closest('[data-estrella]');
+    if (!boton) return;
+    e.preventDefault();
+    const valor = boton.getAttribute('aria-pressed') !== 'true';
+    try {
+      await marcarRepasar(boton.dataset.estrella, valor);
+    } catch (err) {
+      toast(err.message || 'No se ha podido guardar.');
+      return;
+    }
+    boton.setAttribute('aria-pressed', String(valor));
+    boton.classList.toggle('activa', valor);
+    boton.textContent = valor ? '⭐' : '☆';
+    toast(valor ? '⭐ Marcado' : 'Estrella quitada');
+    alCambiar?.(boton.dataset.estrella, valor);
+  });
+}
+
 /**
  * Lista corta de apuntes para las fichas de sesión y de rotación.
  *   n:        muestra la sesión y la rotación de cada apunte (n = nombres()).
  *   sesiones: Map id → sesión; muestra solo la sesión de cada apunte (ficha de rotación).
+ * Cada apunte lleva su ⭐ (actívalas con activarEstrellas) y sus etiquetas.
  */
 export function listaApuntesHTML(apuntes, { n = null, sesiones = null, vacio = 'Aún no hay apuntes.' } = {}) {
   if (!apuntes.length) return `<p class="ayuda">${esc(vacio)}</p>`;
@@ -75,15 +118,22 @@ export function listaApuntesHTML(apuntes, { n = null, sesiones = null, vacio = '
       (a) => `<li><a href="#/apuntes/${encodeURIComponent(a.id)}">
         <div class="titulo">${esc(a.titulo || 'Sin título')}</div>
         <div class="detalle">${fechaLegible(a.fecha)}${extra(a)}</div>
+        ${chipsHTML(a.etiquetas)}
         ${a.texto ? `<div class="detalle resumen">${esc(resumen(a.texto))}</div>` : ''}
-      </a></li>`,
+      </a>${botonEstrella(a)}</li>`,
     )
     .join('');
-  return `<ul class="lista">${elementos}</ul>`;
+  return `<ul class="lista lista-apuntes">${elementos}</ul>`;
 }
 
-// Búsqueda y filtro de la lista: se recuerdan mientras la app está abierta
-const busqueda = { texto: '', filtro: '' };
+// Búsqueda y filtros de la lista: se recuerdan mientras la app está abierta
+const busqueda = { texto: '', filtro: '', etiqueta: '', repasar: false };
+
+/** Abre la lista de apuntes filtrada por una etiqueta (desde la ficha de un apunte). */
+function verEtiqueta(nombre) {
+  Object.assign(busqueda, { texto: '', filtro: '', etiqueta: nombre, repasar: false });
+  ir('#/apuntes');
+}
 
 async function lista(contenedor) {
   const [apuntes, n] = await Promise.all([listarApuntes(), nombres()]);
@@ -116,6 +166,18 @@ async function lista(contenedor) {
   const valoresValidos = ['', ...(haySinClasificar ? ['sin'] : []), ...[...rotUsadas].map((id) => `rot:${id}`), ...[...sesUsadas].map((id) => `ses:${id}`)];
   if (!valoresValidos.includes(busqueda.filtro)) busqueda.filtro = '';
 
+  // Filtros rápidos: ⭐ y una etiqueta (se toca para elegirla y otra vez para quitarla)
+  const etiquetas = todasLasEtiquetas(apuntes);
+  if (busqueda.etiqueta && !etiquetas.some((e) => normalizarBusqueda(e.nombre) === normalizarBusqueda(busqueda.etiqueta))) busqueda.etiqueta = '';
+  const nEstrellas = apuntes.filter((a) => a.repasar).length;
+  const chipsFiltro = `
+    <div class="filtro-chips" role="group" aria-label="Filtrar por estrella o etiqueta">
+      <button type="button" class="chip chip-filtro" data-repasar aria-label="Solo con estrella">⭐ <small>${nEstrellas}</small></button>
+      ${etiquetas
+        .map((e) => `<button type="button" class="chip chip-filtro" data-etiqueta="${esc(e.nombre)}">${esc(e.nombre)} <small>${e.n}</small></button>`)
+        .join('')}
+    </div>`;
+
   contenedor.innerHTML = `
     ${cabecera('Apuntes')}
     <main>
@@ -129,6 +191,7 @@ async function lista(contenedor) {
           ${opcionesSes ? `<optgroup label="Sesión de formación">${opcionesSes}</optgroup>` : ''}
         </select>
       </div>
+      ${chipsFiltro}
       <p class="ayuda" id="cuenta"></p>
       <div id="resultados"></div>
       <button class="btn" id="exportar" type="button">📝 Exportar estos apuntes para Claude</button>
@@ -138,12 +201,18 @@ async function lista(contenedor) {
   const selFiltro = contenedor.querySelector('#filtro');
   selFiltro.value = busqueda.filtro;
 
+  const zonaChips = contenedor.querySelector('.filtro-chips');
   let elegidos = apuntes;
   const pintar = () => {
     busqueda.texto = campoBuscar.value;
     busqueda.filtro = selFiltro.value;
+    // Chips encendidos según el filtro actual
+    zonaChips.querySelector('[data-repasar]').setAttribute('aria-pressed', String(busqueda.repasar));
+    for (const b of zonaChips.querySelectorAll('[data-etiqueta]')) {
+      b.setAttribute('aria-pressed', String(normalizarBusqueda(b.dataset.etiqueta) === normalizarBusqueda(busqueda.etiqueta)));
+    }
     elegidos = filtrarApuntes(apuntes, busqueda);
-    const filtrando = busqueda.texto.trim() || busqueda.filtro;
+    const filtrando = busqueda.texto.trim() || busqueda.filtro || busqueda.etiqueta || busqueda.repasar;
     contenedor.querySelector('#cuenta').textContent = filtrando
       ? `${elegidos.length} de ${apuntes.length} apuntes`
       : `${apuntes.length} apuntes`;
@@ -156,6 +225,8 @@ async function lista(contenedor) {
   // Exporta exactamente los apuntes que se ven ahora (con la búsqueda y el filtro aplicados)
   contenedor.querySelector('#exportar').addEventListener('click', () => {
     const partes = [];
+    if (busqueda.repasar) partes.push('con ⭐');
+    if (busqueda.etiqueta) partes.push(`etiqueta «${busqueda.etiqueta}»`);
     if (busqueda.filtro) partes.push(selFiltro.selectedOptions[0].textContent.trim());
     if (busqueda.texto.trim()) partes.push(`búsqueda «${busqueda.texto.trim()}»`);
     exportarApuntesElegidos(elegidos.map((a) => a.id), partes.join(', '));
@@ -163,6 +234,20 @@ async function lista(contenedor) {
   });
   campoBuscar.addEventListener('input', pintar);
   selFiltro.addEventListener('change', pintar);
+  zonaChips.addEventListener('click', (e) => {
+    const chip = e.target.closest('button');
+    if (!chip) return;
+    if (chip.hasAttribute('data-repasar')) busqueda.repasar = !busqueda.repasar;
+    else busqueda.etiqueta = chip.getAttribute('aria-pressed') === 'true' ? '' : chip.dataset.etiqueta;
+    pintar();
+  });
+  // Al tocar una ⭐: se actualiza el número del chip y, si se filtra por ⭐, la lista
+  activarEstrellas(contenedor.querySelector('main'), (id, valor) => {
+    const a = apuntes.find((x) => x.id === id);
+    if (a) a.repasar = valor;
+    zonaChips.querySelector('[data-repasar] small').textContent = String(apuntes.filter((x) => x.repasar).length);
+    if (busqueda.repasar) pintar();
+  });
   pintar();
 }
 
@@ -174,6 +259,16 @@ async function ficha(contenedor, a) {
     ${cabecera(a.titulo || 'Apunte', { atras: '#/apuntes' })}
     <main>
       <div class="tarjeta">
+        <div class="ficha-apunte-arriba">
+          ${
+            a.etiquetas?.length
+              ? `<div class="chips">${a.etiquetas
+                  .map((e) => `<button type="button" class="chip chip-enlace" data-ver-etiqueta="${esc(e)}" aria-label="Ver los apuntes con la etiqueta ${esc(e)}">${esc(e)}</button>`)
+                  .join('')}</div>`
+              : '<span></span>'
+          }
+          ${botonEstrella(a)}
+        </div>
         <dl class="datos">
           <dt>Fecha</dt><dd>${fechaLegible(a.fecha)}</dd>
           ${s ? `<dt>Sesión</dt><dd><a href="#/sesiones/${encodeURIComponent(s.id)}">🎓 ${esc(s.titulo)}</a> · ${fechaLegible(s.fecha)}</dd>` : ''}
@@ -186,6 +281,14 @@ async function ficha(contenedor, a) {
       <button class="btn btn-peligro" id="borrar" type="button">Borrar</button>
     </main>`;
 
+  const main = contenedor.querySelector('main');
+  activarEstrellas(main);
+  // Tocar una etiqueta abre la lista con los apuntes que la llevan
+  main.addEventListener('click', (e) => {
+    const chip = e.target.closest('[data-ver-etiqueta]');
+    if (chip) verEtiqueta(chip.dataset.verEtiqueta);
+  });
+
   contenedor.querySelector('#borrar').addEventListener('click', async () => {
     if (!confirm(`¿Borrar el apunte «${a.titulo}»? No se puede deshacer.`)) return;
     await borrarApunte(a.id);
@@ -196,7 +299,9 @@ async function ficha(contenedor, a) {
 
 async function formulario(contenedor, a, inicial = {}) {
   const editando = Boolean(a);
-  const n = await nombres();
+  const [n, todos] = await Promise.all([nombres(), listarApuntes()]);
+  const usadas = todasLasEtiquetas(todos).map((e) => e.nombre); // para proponerlas
+  let elegidas = [...(a?.etiquetas ?? [])];
   // Valores de partida: los del apunte, o los que vienen de la sesión/rotación desde la que se crea
   const sesionInicial = n.sesion.get(a?.sesionId ?? inicial.sesionId);
   const valores = {
@@ -228,7 +333,13 @@ async function formulario(contenedor, a, inicial = {}) {
     <main>
       <form id="form" novalidate>
         <label for="titulo">Título <span class="obligatorio">*</span></label>
-        <input id="titulo" name="titulo" required maxlength="160" value="${esc(valores.titulo)}" placeholder="Ej.: Cálculo de osmolaridad" autocomplete="off">
+        <div class="fila-titulo">
+          <input id="titulo" name="titulo" required maxlength="160" value="${esc(valores.titulo)}" placeholder="Ej.: Cálculo de osmolaridad" autocomplete="off">
+          <label class="estrella-form" title="Estrella">
+            <input type="checkbox" name="repasar" ${a?.repasar ? 'checked' : ''} aria-label="Estrella">
+            <span aria-hidden="true"></span>
+          </label>
+        </div>
 
         <label for="texto">Apunte</label>
         <textarea id="texto" name="texto" class="texto-largo" maxlength="200000" placeholder="Lo que quieras guardar…">${esc(valores.texto)}</textarea>
@@ -262,6 +373,16 @@ async function formulario(contenedor, a, inicial = {}) {
         </details>
         <p class="aviso aviso-mini">⚠️ ${AVISO_PACIENTES} Tampoco importes documentos que los contengan.</p>
 
+        <label for="nueva-etiqueta">Etiquetas</label>
+        <div class="editor-etiquetas">
+          <div class="chips" id="etiquetas-elegidas"></div>
+          <div class="fila-etiqueta">
+            <input id="nueva-etiqueta" maxlength="${MAX_LARGO_ETIQUETA}" placeholder="Ej.: ECOE, Antibióticos…" autocomplete="off" enterkeyhint="done">
+            <button class="btn btn-mini" id="anadir-etiqueta" type="button">Añadir</button>
+          </div>
+          <div class="chips sugerencias" id="sugerencias"></div>
+        </div>
+
         <label for="fecha">Fecha <span class="obligatorio">*</span></label>
         <input id="fecha" name="fecha" type="date" value="${esc(valores.fecha)}">
 
@@ -291,6 +412,64 @@ async function formulario(contenedor, a, inicial = {}) {
   prepararImportarPDF(form);
   prepararPegar(form);
 
+  // Etiquetas: se añaden escribiendo (Añadir, Intro o coma) o tocando una ya usada; × las quita
+  const cajaEtiqueta = form.querySelector('#nueva-etiqueta');
+  const zonaElegidas = form.querySelector('#etiquetas-elegidas');
+  const zonaSugerencias = form.querySelector('#sugerencias');
+  const pintarEtiquetas = () => {
+    zonaElegidas.innerHTML = elegidas
+      .map((e, i) => `<span class="chip chip-elegida">${esc(e)}<button type="button" data-quitar="${i}" aria-label="Quitar ${esc(e)}">×</button></span>`)
+      .join('');
+    const escrito = normalizarBusqueda(cajaEtiqueta.value);
+    const yaElegidas = new Set(elegidas.map(normalizarBusqueda));
+    const propuestas = usadas
+      .filter((e) => !yaElegidas.has(normalizarBusqueda(e)) && (!escrito || normalizarBusqueda(e).includes(escrito)))
+      .slice(0, 12);
+    zonaSugerencias.innerHTML = propuestas.length
+      ? `<span class="ayuda">Usadas:</span>${propuestas.map((e) => `<button type="button" class="chip chip-filtro" data-poner="${esc(e)}">+ ${esc(e)}</button>`).join('')}`
+      : '';
+  };
+  const anadir = (texto) => {
+    elegidas = limpiarEtiquetas([...elegidas, ...String(texto).split(',')], usadas);
+    if (elegidas.length >= MAX_ETIQUETAS) toast(`Máximo ${MAX_ETIQUETAS} etiquetas por apunte`);
+    pintarEtiquetas();
+  };
+  form.querySelector('#anadir-etiqueta').addEventListener('click', () => {
+    anadir(cajaEtiqueta.value);
+    cajaEtiqueta.value = '';
+    pintarEtiquetas();
+    cajaEtiqueta.focus();
+  });
+  cajaEtiqueta.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault(); // Intro añade la etiqueta, no guarda el apunte
+      anadir(cajaEtiqueta.value);
+      cajaEtiqueta.value = '';
+      pintarEtiquetas();
+    }
+  });
+  cajaEtiqueta.addEventListener('input', () => {
+    if (cajaEtiqueta.value.includes(',')) {
+      const partes = cajaEtiqueta.value.split(',');
+      cajaEtiqueta.value = partes.pop(); // lo que va detrás de la última coma se queda escrito
+      anadir(partes.join(','));
+    } else pintarEtiquetas();
+  });
+  form.querySelector('.editor-etiquetas').addEventListener('click', (e) => {
+    const quitar = e.target.closest('[data-quitar]');
+    if (quitar) {
+      elegidas.splice(Number(quitar.dataset.quitar), 1);
+      pintarEtiquetas();
+    }
+    const poner = e.target.closest('[data-poner]');
+    if (poner) {
+      anadir(poner.dataset.poner);
+      cajaEtiqueta.value = '';
+      pintarEtiquetas();
+    }
+  });
+  pintarEtiquetas();
+
   // Al elegir una sesión se propone su rotación y, si es un apunte nuevo, su fecha (se pueden cambiar)
   selSesion.addEventListener('change', () => {
     const s = n.sesion.get(selSesion.value);
@@ -301,6 +480,13 @@ async function formulario(contenedor, a, inicial = {}) {
   form.addEventListener('submit', async (evento) => {
     evento.preventDefault();
     const datos = Object.fromEntries(new FormData(form));
+    // Lo escrito en "Etiquetas" sin pulsar Añadir también se guarda
+    if (cajaEtiqueta.value.trim()) {
+      anadir(cajaEtiqueta.value);
+      cajaEtiqueta.value = '';
+    }
+    datos.etiquetas = elegidas;
+    datos.repasar = form.querySelector('[name=repasar]').checked;
     const error = validarApunte(datos);
     if (error) {
       cajaError.textContent = error;
