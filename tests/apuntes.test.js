@@ -41,7 +41,7 @@ describe('Apuntes', () => {
     const s = await crearSesion({ titulo: 'Nutrición', fecha: '2026-10-15', rotacionId: r.id });
     const a = await crearApunte({ titulo: 'Importante', fecha: '2026-10-15', sesionId: s.id, rotacionId: r.id });
     expect(await contarApuntesDeSesion(s.id)).toBe(1);
-    expect(await contarRelacionados(r.id)).toMatchObject({ apuntes: 1, sesiones: 1, seBorran: 0 });
+    expect(await contarRelacionados(r.id)).toMatchObject({ apuntes: 1, sesiones: 1 });
 
     await borrarSesion(s.id);
     expect(await obtenerApunte(a.id)).toMatchObject({ titulo: 'Importante', sesionId: null, rotacionId: r.id });

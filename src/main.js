@@ -8,7 +8,6 @@ import { crearBarraInferior, marcarActivo, ponerContador } from './ui/barra-infe
 import { listarTareas, contarAvisos } from './db/tareas.js';
 import { hoyISO } from './export/compartir.js';
 import { vistaRotaciones } from './views/rotaciones.js';
-import { vistaHoras } from './views/proximamente.js';
 import { vistaTareas } from './views/tareas.js';
 import { vistaApuntes } from './views/apuntes.js';
 import { vistaAjustes } from './views/ajustes.js';
@@ -25,7 +24,6 @@ app.append(contenido, barra);
 const rutas = {
   inicio: vistaInicio,
   rotaciones: vistaRotaciones,
-  horas: vistaHoras,
   tareas: vistaTareas,
   apuntes: vistaApuntes,
   ajustes: vistaAjustes,

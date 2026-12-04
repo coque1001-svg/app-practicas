@@ -31,7 +31,8 @@ describe('Migración de la base de datos v1 → v2', () => {
 
     // 3) Nada se pierde ni cambia, salvo los campos nuevos de la rotación
     expect(await db.rotaciones.get('r1')).toEqual({ ...rot, tipo: 'rotacion', horarios: [] });
-    expect(await db.horas.toArray()).toEqual([hora]);
+    // (desde la versión 6 la tabla de horas ya no existe: el módulo se quitó de la app)
+    expect(db.tables.map((t) => t.name)).not.toContain('horas');
     // (desde la versión 4 las tareas ganan además sesión y prioridad)
     expect(await db.tareas.toArray()).toEqual([{ ...tarea, sesionId: null, prioridad: 'normal' }]);
     // (desde la versión 3 los apuntes ganan además título y sesión)

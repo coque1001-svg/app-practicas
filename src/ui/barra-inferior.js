@@ -5,7 +5,6 @@ import { icono } from './iconos.js';
 const ENLACES = [
   { ruta: 'inicio', texto: 'Inicio', icono: icono('inicio') },
   { ruta: 'rotaciones', texto: 'Rotaciones', icono: icono('rotacion') },
-  // Horas: oculta por ahora (se repensará); la pantalla sigue en #/horas. Su hueco es para Sesiones.
   { ruta: 'sesiones', texto: 'Sesiones', icono: icono('sesion') },
   { ruta: 'tareas', texto: 'Tareas', icono: icono('tarea') },
   { ruta: 'apuntes', texto: 'Apuntes', icono: icono('apunte') },

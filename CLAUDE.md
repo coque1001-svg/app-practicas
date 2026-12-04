@@ -3,7 +3,7 @@
 Fuente de verdad del proyecto. Si algo contradice este archivo, pregunta antes de actuar.
 
 ## Qué es
-App móvil para complementar y controlar mis prácticas/rotaciones en el hospital (horas, rotaciones, aprendizajes, tareas, memoria final). Uso propio y de hasta ~10 personas. Coste cero.
+App móvil para complementar y controlar mis prácticas/rotaciones en el hospital (rotaciones, sesiones, aprendizajes, tareas, memoria final). Uso propio y de hasta ~10 personas. Coste cero.
 
 ## Sobre mí (el usuario)
 - Conocimiento de programación muy básico. Explica en español, en lenguaje sencillo, y di siempre qué has cambiado y por qué.
@@ -23,7 +23,7 @@ App móvil para complementar y controlar mis prácticas/rotaciones en el hospita
 4. **Móvil primero:** diseño pensado para pantalla pequeña, botones grandes.
 
 ## Privacidad (obligatorio)
-- **Nunca** guardar datos identificables de pacientes (nombre, historia clínica, fecha de nacimiento, habitación...). La app registra solo mis horas, rotaciones, tareas y aprendizajes.
+- **Nunca** guardar datos identificables de pacientes (nombre, historia clínica, fecha de nacimiento, habitación...). La app registra solo mis rotaciones, sesiones, tareas y aprendizajes.
 - Avisar en la propia app, en un texto visible, de que no se introduzcan datos de pacientes.
 - Sin analíticas ni servicios externos que envíen datos.
 
@@ -37,7 +37,7 @@ App móvil para complementar y controlar mis prácticas/rotaciones en el hospita
 - Prueba siempre que exportar e importar devuelve exactamente los mismos datos.
 
 ## Almacenamiento: mantenerlo ligero
-- Guardar **solo texto y números** (horas, rotaciones, tareas, aprendizajes, memoria final). Un año completo debe ocupar menos de 1-2 MB.
+- Guardar **solo texto y números** (rotaciones, sesiones, tareas, aprendizajes, memoria final). Un año completo debe ocupar menos de 1-2 MB.
 - **No guardar** fotos, audios, PDFs ni archivos pesados en la base de datos. Si en el futuro hiciera falta una imagen: reducirla a máx. 1280 px, JPEG calidad 0,7, y avisarme antes.
 - Fechas en formato ISO o número; relaciones por ID (p. ej. un aprendizaje guarda `rotacionId`, no copia el nombre de la rotación). Nada de datos duplicados.
 - Índices de IndexedDB solo en los campos por los que se busca o ordena.
@@ -47,7 +47,8 @@ App móvil para complementar y controlar mis prácticas/rotaciones en el hospita
 - Pantalla de ajustes con el espacio usado (`navigator.storage.estimate()`) y opción de archivar/borrar rotaciones antiguas **tras exportarlas**.
 
 ## Módulos (cada uno exportable por separado)
-Rotaciones · Horas · Tareas · Aprendizajes · Calendario · Memoria final · Documentos importados (solo texto).
+Rotaciones · Sesiones de formación · Tareas · Aprendizajes · Calendario · Memoria final · Documentos importados (solo texto).
+(El módulo Horas se eliminó en la 0.10.1: la asistencia es diaria y obligatoria, no hay horas que contar.)
 
 ## Exportación (requisito importante)
 - **Completa o por módulos:** el usuario elige qué exportar (todo, o uno o varios módulos).
@@ -70,7 +71,7 @@ Rotaciones · Horas · Tareas · Aprendizajes · Calendario · Memoria final · 
 - Sin envío de datos a servicios externos.
 
 ## Orden de desarrollo
-1. Base: rotaciones, horas, tareas, aprendizajes, copia de seguridad (exportar/importar JSON) y exportación por módulos.
+1. Base: rotaciones, tareas, aprendizajes, copia de seguridad (exportar/importar JSON) y exportación por módulos.
 2. Exportación "para Claude" en Markdown y compartición de elementos sueltos.
 3. Calendario con `.ics`.
 4. Importar PDF e imágenes con OCR (lo último, es lo más pesado).

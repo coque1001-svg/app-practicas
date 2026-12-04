@@ -63,11 +63,10 @@ export function tareaAFormato4(t) {
 }
 
 /** Módulos con datos. Cada uno es una tabla y se puede exportar por separado. */
-export const MODULOS = ['rotaciones', 'horas', 'tareas', 'aprendizajes', 'festivos', 'eventos'];
+export const MODULOS = ['rotaciones', 'tareas', 'aprendizajes', 'festivos', 'eventos'];
 
 export const NOMBRES_MODULOS = {
   rotaciones: 'Rotaciones',
-  horas: 'Horas',
   tareas: 'Tareas',
   aprendizajes: 'Apuntes', // la tabla conserva su nombre original
   festivos: 'Festivos',

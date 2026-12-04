@@ -64,7 +64,8 @@ public/                iconos de la app
 {"app":"mis-practicas","formatVersion":5,"exportedAt":"…","modulos":["rotaciones",…],"datos":{"rotaciones":[…],…}}
 ```
 
-Módulos: `rotaciones`, `horas`, `tareas`, `aprendizajes` (apuntes), `festivos` y `eventos` (sesiones de formación).
+Módulos: `rotaciones`, `tareas`, `aprendizajes` (apuntes), `festivos` y `eventos` (sesiones de formación).
+Las copias antiguas pueden traer un módulo `horas` (siempre vacío): desde la 0.10.1 se ignora al importar.
 Todo registro lleva `id` (UUID), `createdAt` y `updatedAt`. Las relaciones van por ID (`rotacionId`, `sesionId`).
 Si el formato cambia, se sube `formatVersion` y el importador seguirá leyendo las versiones antiguas
 (cada versión antigua tiene un archivo de ejemplo en `tests/ejemplos/` y su test).

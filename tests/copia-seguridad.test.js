@@ -24,10 +24,6 @@ async function rellenar() {
   const r1 = registroNuevo({ nombre: 'Farmacotecnia', tipo: 'troncal', servicio: 'Farmacia hospitalaria', fechaInicio: '2026-10-01', fechaFin: '2026-12-31', horarios: [{ desde: '2026-10-01', hasta: '2026-10-07', horaInicio: '08:30', horaFin: '15:00' }, { desde: '2026-10-08', hasta: '2026-12-31', horaInicio: '08:30', horaFin: '11:30' }], tutor: 'Tutor de prueba', notas: 'Línea 1\nLínea 2 "comillas" <etiqueta> & ñ 💊', archivada: false });
   const r2 = registroNuevo({ nombre: 'Rotación B', tipo: 'rotacion', servicio: '', fechaInicio: '', fechaFin: '', horarios: [], tutor: '', notas: '', archivada: true });
   await db.rotaciones.bulkAdd([r1, r2]);
-  await db.horas.bulkAdd([
-    registroNuevo({ fecha: '2026-11-03', horaInicio: '08:00', horaFin: '15:00', rotacionId: r1.id, comentario: 'Mañana normal' }),
-    registroNuevo({ fecha: '2026-11-04', horaInicio: '08:30', horaFin: '14:45', rotacionId: r2.id, comentario: '' }),
-  ]);
   await db.tareas.bulkAdd([
     registroNuevo({ titulo: 'Repasar nutrición parenteral', rotacionId: r1.id, fechaLimite: '2026-12-15', estado: 'pendiente', notas: '' }),
     registroNuevo({ titulo: 'Duda general', rotacionId: null, fechaLimite: null, estado: 'hecha', notas: '¿Qué es…?' }),
@@ -73,7 +69,7 @@ describe('Copia de seguridad', () => {
     expect(copia.app).toBe('mis-practicas');
     expect(copia.formatVersion).toBe(FORMAT_VERSION);
     expect(copia.modulos).toEqual(MODULOS);
-    expect(resumenCopia(leerCopia(JSON.stringify(copia)))).toEqual({ rotaciones: 2, horas: 2, tareas: 2, aprendizajes: 2, festivos: 2, eventos: 2 });
+    expect(resumenCopia(leerCopia(JSON.stringify(copia)))).toEqual({ rotaciones: 2, tareas: 2, aprendizajes: 2, festivos: 2, eventos: 2 });
   });
 
   it('exportar un solo módulo e importarlo no toca los demás', async () => {
@@ -82,12 +78,12 @@ describe('Copia de seguridad', () => {
     expect(JSON.parse(soloRotaciones).modulos).toEqual(['rotaciones']);
 
     await db.rotaciones.clear();
-    await db.horas.add(registroNuevo({ fecha: '2026-11-10', horaInicio: '08:00', horaFin: '15:00', rotacionId: 'x', comentario: 'nueva' }));
-    const horasAntes = await db.horas.toArray();
+    await db.festivos.add(registroNuevo({ desde: '2026-11-10', hasta: '2026-11-10', nombre: 'nuevo' }));
+    const festivosAntes = await db.festivos.toArray();
 
     await importarCopia(leerCopia(soloRotaciones));
     expect(await db.rotaciones.count()).toBe(2);
-    expect(await db.horas.toArray()).toEqual(horasAntes);
+    expect(await db.festivos.toArray()).toEqual(festivosAntes); // los módulos que no vienen en la copia no se tocan
   });
 
   it('un archivo inválido se rechaza sin borrar nada', async () => {
@@ -116,9 +112,8 @@ describe('Copia de seguridad', () => {
     // El resto de módulos, idénticos
     // Tareas: todo igual + sin sesión y prioridad normal (formato 4)
     expect(await db.tareas.toArray()).toEqual(original.datos.tareas.map((t) => ({ ...t, sesionId: null, prioridad: 'normal' })));
-    for (const m of ['horas']) {
-      expect(await db.table(m).toArray()).toEqual(original.datos[m]);
-    }
+    // Horas: el módulo ya no existe; si la copia las trae, se ignoran
+    expect(copia.modulos).not.toContain('horas');
   });
 
   it('importa una copia antigua (formato 2) sin perder nada', async () => {
@@ -134,9 +129,10 @@ describe('Copia de seguridad', () => {
     );
     // El resto de módulos, idénticos
     expect(await db.tareas.toArray()).toEqual(original.datos.tareas.map((t) => ({ ...t, sesionId: null, prioridad: 'normal' })));
-    for (const m of ['rotaciones', 'horas', 'festivos', 'eventos']) {
+    for (const m of ['rotaciones', 'festivos', 'eventos']) {
       expect(await db.table(m).toArray()).toEqual(original.datos[m]);
     }
+    expect(copia.modulos).not.toContain('horas');
   });
 
   it('importa una copia antigua (formato 3) sin perder nada', async () => {
@@ -151,9 +147,10 @@ describe('Copia de seguridad', () => {
     // Apuntes: todo igual + sin ⭐ (formato 5)
     expect(await db.aprendizajes.toArray()).toEqual(original.datos.aprendizajes.map((a) => ({ ...a, repasar: false })));
     // El resto de módulos, idénticos
-    for (const m of ['rotaciones', 'horas', 'festivos', 'eventos']) {
+    for (const m of ['rotaciones', 'festivos', 'eventos']) {
       expect(await db.table(m).toArray()).toEqual(original.datos[m]);
     }
+    expect(copia.modulos).not.toContain('horas');
   });
 
   it('importa una copia antigua (formato 4) sin perder nada', async () => {
@@ -167,7 +164,8 @@ describe('Copia de seguridad', () => {
     expect(await db.aprendizajes.toArray()).toEqual(original.datos.aprendizajes.map((a) => ({ ...a, repasar: false })));
     expect((await db.aprendizajes.get('a1')).etiquetas).toEqual(['ECOE', 'Nutrición']);
     // El resto de módulos, idénticos
-    for (const m of ['rotaciones', 'horas', 'tareas', 'festivos', 'eventos']) {
+    expect(copia.modulos).not.toContain('horas');
+    for (const m of ['rotaciones', 'tareas', 'festivos', 'eventos']) {
       expect(await db.table(m).toArray()).toEqual(original.datos[m]);
     }
   });
@@ -175,9 +173,9 @@ describe('Copia de seguridad', () => {
   it('si la importación falla a medias, no se pierde nada', async () => {
     await rellenar();
     const antes = await volcado();
-    // Copia válida en rotaciones, pero con un registro de horas que la base rechaza (id no válido como clave)
+    // Copia válida en rotaciones, pero con un registro de festivos que la base rechaza (id no válido como clave)
     const copia = leerCopia(await exportarJSON());
-    copia.datos.horas = [{ id: 'ok' }, { id: { no: 'válido' } }];
+    copia.datos.festivos = [{ id: 'ok' }, { id: { no: 'válido' } }];
     await expect(importarCopia(copia)).rejects.toThrow();
     expect(await volcado()).toEqual(antes);
   });

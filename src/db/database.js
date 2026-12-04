@@ -78,3 +78,10 @@ db.version(5)
       apunteAFormato5(a);
     }),
   );
+
+// Versión 6: se elimina la tabla «horas». El módulo Horas nunca llegó a usarse (solo era
+// una pantalla «Próximamente») y se ha quitado de la app: la asistencia es diaria y obligatoria,
+// así que no hay horas que contar. El resto de tablas no cambia.
+db.version(6).stores({
+  horas: null,
+});

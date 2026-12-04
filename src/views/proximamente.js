@@ -1,9 +1,0 @@
-// Pantallas de los módulos que llegarán en próximos hitos.
-// La base de datos ya tiene sus tablas preparadas.
-import { pantallaProximamente } from '../ui/comun.js';
-
-export function vistaHoras(contenedor) {
-  contenedor.innerHTML = pantallaProximamente('Horas', '⏱️', 'Aquí registrarás tus jornadas: fecha, hora de entrada y salida, y rotación.');
-}
-
-

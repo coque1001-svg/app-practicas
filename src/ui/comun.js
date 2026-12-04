@@ -60,19 +60,6 @@ export function toast(mensaje) {
   setTimeout(() => el.remove(), 2600);
 }
 
-/** Pantalla "próximamente" para módulos aún no hechos. */
-export function pantallaProximamente(titulo, icono, descripcion) {
-  return `
-    ${cabecera(titulo)}
-    <main>
-      <div class="vacio">
-        <div class="grande">${icono}</div>
-        <h2>Próximamente</h2>
-        <p>${esc(descripcion)}</p>
-      </div>
-    </main>`;
-}
-
 /**
  * Campo de hora que abre el teclado numérico (en vez del reloj de agujas de Android).
  * Se escribe "830" o "8:30" y, al salir del campo, queda "08:30".
