@@ -76,7 +76,12 @@ export async function vistaInicio(contenedor) {
   const recordatorio = recordatorioCopia(ultimaCopia(), new Date(), conDatos);
   const colores = coloresRotaciones(rotaciones, NUM_COLORES);
   const claseColor = (r) => (r.tipo === 'troncal' ? 'troncal' : `c${colores.get(r.id) ?? 0}`);
-  const franja = (bloques) => (bloques.length ? `<span class="franja ${claseColor(bloques[0].rotacion)}"></span>` : '<span class="franja"></span>');
+  // Una franja por fila (troncal / rotaciones). Si ese día coinciden varias rotaciones
+  // (p. ej. una optativa a la vez que otra rotación), la franja se reparte: un trozo de color por cada una.
+  const franja = (bloques) => {
+    const unicas = [...new Map(bloques.map((b) => [b.rotacion.id, b.rotacion])).values()];
+    return `<span class="franja">${unicas.map((r) => `<i class="${claseColor(r)}"></i>`).join('')}</span>`;
+  };
 
   function casilla(fecha, enElMes) {
     if (!fecha) return '<div class="cal-vacio"></div>';

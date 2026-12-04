@@ -307,7 +307,9 @@ form .btn-primario { margin-top: 18px; }
   font-size: 0.95rem;
 }
 /* Franjas: sin huecos entre días, para que se vean continuas */
-.cal-dia .franja { height: 6px; background: var(--color, transparent); }
+.cal-dia .franja { display: flex; height: 6px; }
+/* Si coinciden varias rotaciones el mismo día, la franja se reparte entre sus colores */
+.cal-dia .franja i { flex: 1; background: var(--color); }
 /* Días sin prácticas (festivos, sábados y domingos): fondo gris, sin tachar */
 .cal-dia.finde, .cal-dia.festivo { background: var(--festivo-fondo); }
 .cal-dia.finde .num, .cal-dia.festivo .num { color: var(--texto-suave); }
