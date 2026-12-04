@@ -50,3 +50,4 @@ Registro breve de por qué se eligió cada cosa. Lo principal está en `CLAUDE.m
 | 2026-12-04 | Botón «+» flotante para crear; en las fichas, «+ Añadir» pequeño por sección y ✏️ en la cabecera | Menos botones grandes compitiendo en pantalla. |
 | 2026-12-04 | Días sin prácticas: sin fondo, número apagado (sin distinguir festivo de fin de semana por color) | Elegido por el usuario entre 4 opciones; más colores complicaban el calendario. |
 | 2026-12-04 | Pestaña Horas oculta (la pantalla y sus datos siguen). En 0.10.0 su hueco será una pestaña «Sesiones» | Decisión del usuario. |
+| 2026-12-04 | Pestaña «Sesiones» (0.10.0): próximas arriba y pasadas debajo, cada una con sus apuntes (máx. 4 títulos y «Ver los N») y «+ Apunte»; «←» de la ficha vuelve a la lista o al Inicio según el origen | Decisión del usuario; agiliza añadir apuntes a las sesiones. Sin cambios en la base de datos ni en las copias. |

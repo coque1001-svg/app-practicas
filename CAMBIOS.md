@@ -4,6 +4,11 @@ La app muestra en ⚙️ Ajustes las novedades de las últimas versiones, leída
 Formato: un título `## versión — fecha` por versión (la más nueva arriba) y una línea `- ` por cambio, en lenguaje sencillo.
 La versión de arriba debe coincidir con la de `package.json` (lo comprueba un test).
 
+## 0.10.0 — 2026-12-04
+- Nueva pestaña «Sesiones» en la barra de abajo: todas tus sesiones de formación, las próximas arriba (la de hoy marcada) y las pasadas debajo.
+- Cada sesión muestra su fecha, hora, lugar y rotación (con su color), los títulos de sus apuntes y un botón «+ Apunte» para añadir uno directamente.
+- Buscador de sesiones y botón «+» para crear una sesión sin pasar por el calendario.
+
 ## 0.9.0 — 2026-12-04
 - Diseño nuevo con los colores del icono: cada parte de la app tiene su color (rotaciones azul, sesiones rosa, tareas naranja, apuntes morado) e iconos que se ven igual en todos los móviles.
 - Icono nuevo de la app. Si en tu móvil no cambia, quita la app de la pantalla de inicio y vuelve a añadirla (tus datos se conservan).
