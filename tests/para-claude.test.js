@@ -127,3 +127,22 @@ describe('Tareas pendientes en el texto para Claude', () => {
     expect(soloGenerales.tareas.map((t) => t.id)).toEqual(['t3']);
   });
 });
+
+describe('Etiquetas y ⭐ en el texto para Claude', () => {
+  const apuntes = [
+    { id: 'a1', titulo: 'Osmolaridad', texto: 'x', fecha: '2026-12-03', sesionId: null, rotacionId: null, etiquetas: ['ECOE', 'Nutrición'], repasar: true, createdAt: '1' },
+    { id: 'a2', titulo: 'Circuito', texto: 'y', fecha: '2026-12-02', sesionId: null, rotacionId: null, etiquetas: [], repasar: false, createdAt: '2' },
+  ];
+
+  it('marca con ⭐ los apuntes para repasar, explica la ⭐ y lista las etiquetas', () => {
+    const md = generarMarkdown({ apuntes }, { fecha: new Date(2026, 11, 4) });
+    expect(md).toContain('### Apunte: Osmolaridad ⭐\nFecha: 03/12/2026 · Sin clasificar · Etiquetas: ECOE, Nutrición\n');
+    expect(md).toContain('### Apunte: Circuito\nFecha: 02/12/2026 · Sin clasificar\n');
+    expect(md).toContain('> ⭐ junto al título = apunte marcado como importante para repasar.');
+  });
+
+  it('sin ninguna ⭐ no añade la explicación', () => {
+    const md = generarMarkdown({ apuntes: [apuntes[1]] }, { fecha: new Date(2026, 11, 4) });
+    expect(md).not.toContain('⭐');
+  });
+});

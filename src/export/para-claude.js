@@ -96,10 +96,11 @@ export function generarMarkdown(
     if (s) partes.push(`Sesión: ${enLinea(s.titulo)}`);
     if (r) partes.push(`Rotación: ${enLinea(r.nombre)}`);
     if (!s && !r) partes.push('Sin clasificar');
+    if (a.etiquetas?.length) partes.push(`Etiquetas: ${a.etiquetas.map(enLinea).join(', ')}`);
     return partes.join(' · ');
   };
   const bloqueApunte = (a, nivel) =>
-    [`${'#'.repeat(nivel)} Apunte: ${enLinea(a.titulo) || 'Sin título'}`, lineaApunte(a), '', a.texto ? textoSeguro(a.texto) : '_(sin texto)_', ''].join('\n');
+    [`${'#'.repeat(nivel)} Apunte: ${enLinea(a.titulo) || 'Sin título'}${a.repasar ? ' ⭐' : ''}`, lineaApunte(a), '', a.texto ? textoSeguro(a.texto) : '_(sin texto)_', ''].join('\n');
 
   const bloqueSesion = (s, nivel) => {
     const lista = deSesion.get(s.id) ?? [];
@@ -182,7 +183,8 @@ export function generarMarkdown(
     `# Mis prácticas — exportado el ${fechaLegible(isoLocal(fecha))}`,
     '',
     '> Texto generado por la app «Mis Prácticas». Está organizado por rotación → sesiones de formación → apuntes.',
-    '> Cada apunte indica su fecha y a qué sesión y rotación pertenece.',
+    '> Cada apunte indica su fecha y a qué sesión y rotación pertenece (y sus etiquetas, si tiene).',
+    ...(apuntes.some((a) => a.repasar) ? ['> ⭐ junto al título = apunte marcado como importante para repasar.'] : []),
     ...(descripcion ? [`> Contenido: ${enLinea(descripcion)}.`] : []),
     '',
     `Resumen: ${nRot} rotaciones · ${nSesiones} sesiones de formación · ${apuntes.length} apuntes${pendientes.length ? ` · ${pendientes.length} ${pendientes.length === 1 ? 'tarea pendiente' : 'tareas pendientes'}` : ''}.`,
