@@ -76,3 +76,29 @@ export function contarApuntesDeSesion(id) {
 export function contarTareasDeSesion(id) {
   return db.tareas.where('sesionId').equals(id).count();
 }
+
+/** Clave para ordenar por fecha y hora (sin hora cuenta como el principio del día). */
+const claveOrden = (s) => `${s.fecha}T${s.horaInicio || '00:00'}`;
+
+/**
+ * Reparte las sesiones para la pestaña Sesiones:
+ *   proximas: de hoy en adelante, la más cercana primero
+ *   pasadas:  anteriores a hoy, la más reciente primero
+ */
+export function repartirSesiones(sesiones, hoy) {
+  const proximas = sesiones.filter((s) => s.fecha >= hoy).sort((a, b) => claveOrden(a).localeCompare(claveOrden(b)));
+  const pasadas = sesiones.filter((s) => s.fecha < hoy).sort((a, b) => claveOrden(b).localeCompare(claveOrden(a)));
+  return { proximas, pasadas };
+}
+
+const sinTildes = (t) => String(t ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+
+/** Sesiones cuyo título, lugar o notas contienen todas las palabras buscadas (sin distinguir tildes). */
+export function filtrarSesiones(sesiones, texto) {
+  const palabras = sinTildes(texto).split(/\s+/).filter(Boolean);
+  if (!palabras.length) return sesiones;
+  return sesiones.filter((s) => {
+    const donde = sinTildes(`${s.titulo} ${s.lugar} ${s.notas}`);
+    return palabras.every((p) => donde.includes(p));
+  });
+}

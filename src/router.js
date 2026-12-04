@@ -7,6 +7,8 @@
  */
 export function iniciarRouter(contenedor, rutas, alCambiar, rutaPorDefecto = 'inicio') {
   async function mostrar() {
+    anterior = actual;
+    actual = location.hash;
     const [modulo, ...partes] = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
     const vista = rutas[modulo];
     if (!vista) {
@@ -25,6 +27,15 @@ export function iniciarRouter(contenedor, rutas, alCambiar, rutaPorDefecto = 'in
   }
   window.addEventListener('hashchange', mostrar);
   mostrar();
+}
+
+// Pantalla anterior y actual (p. ej. para que «←» vuelva a la lista de sesiones o al Inicio)
+let anterior = '';
+let actual = '';
+
+/** Dirección de la pantalla anterior ('' al abrir la app). */
+export function rutaAnterior() {
+  return anterior;
 }
 
 /** Ir a otra pantalla desde el código. */
