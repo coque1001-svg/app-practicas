@@ -1,5 +1,6 @@
 // Piezas de interfaz reutilizables en todas las pantallas
 import { normalizarHora, mascaraHora } from '../db/modelo.js';
+import { icono } from './iconos.js';
 
 /**
  * Convierte texto en HTML seguro (evita que un texto con < o > rompa la página
@@ -27,6 +28,27 @@ export function cabecera(titulo, { atras, derecha = '' } = {}) {
 
 export const AVISO_PACIENTES =
   'No introduzcas datos identificables de pacientes (nombre, historia clínica, fecha de nacimiento, habitación…).';
+
+/**
+ * Aviso de pacientes discreto, para poner justo encima del botón Guardar
+ * (texto completo, sin recuadro: visible pero sin resultar agresivo).
+ */
+export function notaPacientes(extra = '') {
+  return `<p class="nota-pacientes">${icono('aviso', 'i-aviso')}<span>${AVISO_PACIENTES}${extra ? ` ${extra}` : ''}</span></p>`;
+}
+
+/**
+ * Botón redondo «+» flotante (abajo a la derecha, encima de la barra) para crear algo nuevo.
+ * modulo: rotaciones | tareas | apuntes (toma el color de acento de ese módulo).
+ */
+export function botonFlotante(href, texto, modulo) {
+  return `<a class="fab fab-${esc(modulo)}" href="${esc(href)}" aria-label="${esc(texto)}" title="${esc(texto)}">${icono('mas')}</a>`;
+}
+
+/** Botón ✏️ para la cabecera de una ficha (sustituye al botón grande «Editar»). */
+export function botonEditar(href, texto = 'Editar') {
+  return `<a class="btn-icono btn-editar" href="${esc(href)}" aria-label="${esc(texto)}" title="${esc(texto)}">${icono('editar')}</a>`;
+}
 
 /** Muestra un mensaje breve que desaparece solo. */
 export function toast(mensaje) {

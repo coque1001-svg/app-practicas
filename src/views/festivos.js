@@ -1,5 +1,6 @@
 // Pantallas de Festivos: lista y formulario (nuevo / editar).
 import { cabecera, esc, toast } from '../ui/comun.js';
+import { icono } from '../ui/iconos.js';
 import { fechaLegible } from '../db/modelo.js';
 import { ir } from '../router.js';
 import { listarFestivos, obtenerFestivo, crearFestivo, editarFestivo, borrarFestivo, validarFestivo } from '../db/festivos.js';
@@ -44,7 +45,7 @@ async function lista(contenedor) {
       ${
         festivos.length
           ? `<ul class="lista">${elementos}</ul>`
-          : `<div class="vacio"><div class="grande">🎉</div><p>No hay festivos.<br>Añade días sueltos o periodos como las vacaciones de Navidad.</p></div>`
+          : `<div class="vacio"><div class="grande i-festivo">${icono('festivo')}</div><p>No hay festivos.<br>Añade días sueltos o periodos como las vacaciones de Navidad.</p></div>`
       }
     </main>`;
 }

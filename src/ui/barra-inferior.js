@@ -1,15 +1,13 @@
 // Barra de navegación inferior con 5 botones (Ajustes está arriba a la derecha del Inicio)
 
-// Iconos dibujados con SVG (líneas sencillas, sin librerías)
-const svg = (trazos) =>
-  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${trazos}</svg>`;
+import { icono } from './iconos.js';
 
 const ENLACES = [
-  { ruta: 'inicio', texto: 'Inicio', icono: svg('<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v12h14V9"/><path d="M10 21v-6h4v6"/>') },
-  { ruta: 'rotaciones', texto: 'Rotaciones', icono: svg('<path d="M4 21V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v16"/><path d="M12 7v6M9 10h6"/><path d="M2 21h20"/>') },
-  { ruta: 'horas', texto: 'Horas', icono: svg('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>') },
-  { ruta: 'tareas', texto: 'Tareas', icono: svg('<path d="M9 11l2 2 4-4"/><rect x="4" y="4" width="16" height="16" rx="2"/>') },
-  { ruta: 'apuntes', texto: 'Apuntes', icono: svg('<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/><path d="M9 8h6"/>') },
+  { ruta: 'inicio', texto: 'Inicio', icono: icono('inicio') },
+  { ruta: 'rotaciones', texto: 'Rotaciones', icono: icono('rotacion') },
+  { ruta: 'horas', texto: 'Horas', icono: icono('horas') },
+  { ruta: 'tareas', texto: 'Tareas', icono: icono('tarea') },
+  { ruta: 'apuntes', texto: 'Apuntes', icono: icono('apunte') },
 ];
 
 /** Crea la barra una sola vez. */

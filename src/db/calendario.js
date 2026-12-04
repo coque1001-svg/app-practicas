@@ -85,3 +85,58 @@ export function coloresRotaciones(rotaciones, numColores) {
     .sort((a, b) => (a.fechaInicio || '').localeCompare(b.fechaInicio || '') || a.id.localeCompare(b.id));
   return new Map(ordenadas.map((r, i) => [r.id, i % numColores]));
 }
+
+/** Número de colores para las rotaciones (ver styles.css: .c0 … .c5). */
+export const NUM_COLORES = 6;
+
+/** Clase CSS del color de una rotación (el mismo que en el calendario). */
+export function claseColorRotacion(r, colores) {
+  return r.tipo === 'troncal' ? 'troncal' : `c${colores.get(r.id) ?? 0}`;
+}
+
+const diasEntre = (a, b) => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86400000);
+
+/**
+ * En qué momento está una rotación respecto a hoy:
+ *   'en-curso' · 'proxima' · 'terminada' · 'sin-fechas'
+ * Con solo fecha de inicio, está en curso desde ese día; con solo fecha de fin, hasta ese día.
+ */
+export function estadoRotacion(r, hoy) {
+  const { fechaInicio: ini, fechaFin: fin } = r;
+  if (!ini && !fin) return 'sin-fechas';
+  if (ini && hoy < ini) return 'proxima';
+  if (fin && hoy > fin) return 'terminada';
+  return 'en-curso';
+}
+
+/**
+ * Progreso de una rotación en días naturales (incluye el primer y el último día).
+ * Devuelve { dia, total, quedan, faltan } o null si no tiene las dos fechas:
+ *   dia/total: día actual de la rotación (0 si no ha empezado; total si ya terminó)
+ *   quedan: días que faltan para terminar (desde mañana) · faltan: días hasta que empiece
+ */
+export function progresoRotacion(r, hoy) {
+  const { fechaInicio: ini, fechaFin: fin } = r;
+  if (!ini || !fin || fin < ini) return null;
+  const total = diasEntre(ini, fin) + 1;
+  if (hoy < ini) return { dia: 0, total, quedan: total, faltan: diasEntre(hoy, ini) };
+  if (hoy > fin) return { dia: total, total, quedan: 0, faltan: 0 };
+  const dia = diasEntre(ini, hoy) + 1;
+  return { dia, total, quedan: total - dia, faltan: 0 };
+}
+
+/**
+ * Orden de la lista de rotaciones: en curso (la que acaba antes, primero), próximas (la más cercana
+ * primero), sin fechas y terminadas (la más reciente primero).
+ */
+export function ordenarRotaciones(rotaciones, hoy) {
+  const peso = { 'en-curso': 0, proxima: 1, 'sin-fechas': 2, terminada: 3 };
+  return [...rotaciones].sort((a, b) => {
+    const ea = estadoRotacion(a, hoy), eb = estadoRotacion(b, hoy);
+    if (ea !== eb) return peso[ea] - peso[eb];
+    if (ea === 'en-curso') return (a.fechaFin || '9999').localeCompare(b.fechaFin || '9999') || a.nombre.localeCompare(b.nombre);
+    if (ea === 'proxima') return (a.fechaInicio || '').localeCompare(b.fechaInicio || '') || a.nombre.localeCompare(b.nombre);
+    if (ea === 'terminada') return (b.fechaFin || '').localeCompare(a.fechaFin || '') || a.nombre.localeCompare(b.nombre);
+    return a.nombre.localeCompare(b.nombre);
+  });
+}

@@ -2,7 +2,8 @@
 // Direcciones:
 //   #/exportar-claude           todo, eligiendo rotaciones (se abre desde Ajustes)
 //   #/exportar-claude/apuntes   solo los apuntes buscados/filtrados en la pestaña Apuntes
-import { cabecera, esc, toast, AVISO_PACIENTES } from '../ui/comun.js';
+import { cabecera, esc, toast, notaPacientes } from '../ui/comun.js';
+import { icono } from '../ui/iconos.js';
 import { listarRotaciones } from '../db/rotaciones.js';
 import { listarSesiones } from '../db/sesiones.js';
 import { listarApuntes } from '../db/apuntes.js';
@@ -50,10 +51,10 @@ export async function vistaExportarClaude(contenedor, partes) {
         <label class="casilla"><input type="checkbox" name="tutor"> Incluir el nombre del tutor/a</label>
       </form>
 
-      <p class="aviso aviso-mini">⚠️ Revisa el texto antes de compartirlo. ${AVISO_PACIENTES}</p>
       <p class="ayuda" id="resumen"></p>
-      <button class="btn btn-primario" id="copiar" type="button">📋 Copiar texto</button>
-      <button class="btn" id="compartir" type="button">📤 Compartir o descargar (.md)</button>
+      ${notaPacientes('Revisa el texto antes de compartirlo.')}
+      <button class="btn btn-primario" id="copiar" type="button">${icono('copiar')} Copiar texto</button>
+      <button class="btn" id="compartir" type="button">${icono('compartir')} Compartir o descargar (.md)</button>
 
       <details class="vista-previa">
         <summary>Ver el texto</summary>

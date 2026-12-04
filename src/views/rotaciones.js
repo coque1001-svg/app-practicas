@@ -1,7 +1,10 @@
 // Pantallas del módulo Rotaciones: lista, detalle y formulario (nueva / editar).
-import { cabecera, esc, toast, campoHora, AVISO_PACIENTES } from '../ui/comun.js';
+import { cabecera, esc, toast, campoHora, notaPacientes, botonFlotante, botonEditar } from '../ui/comun.js';
+import { icono } from '../ui/iconos.js';
 import { fechaLegible, sumarDias, TIPOS_ROTACION } from '../db/modelo.js';
 import { ir } from '../router.js';
+import { hoyISO } from '../export/compartir.js';
+import { coloresRotaciones, NUM_COLORES, claseColorRotacion, estadoRotacion, progresoRotacion, ordenarRotaciones } from '../db/calendario.js';
 import { apuntesDe } from '../db/apuntes.js';
 import { listarSesiones } from '../db/sesiones.js';
 import { listaApuntesHTML, activarEstrellas } from './apuntes.js';
@@ -46,59 +49,87 @@ function textoTramo(t) {
 
 const etiquetaTipo = (r) => (r.tipo === 'troncal' ? '<span class="etiqueta">Troncal</span> ' : '');
 
+const ESTADOS = { 'en-curso': 'En curso', proxima: 'Próxima', terminada: 'Terminada', 'sin-fechas': 'Sin fechas' };
+
+/** Barra de progreso (sin números en la lista; con texto en la ficha). */
+function barraProgreso(p) {
+  const pct = Math.max(2, Math.round((p.dia / p.total) * 100));
+  return `<div class="progreso" aria-hidden="true"><div style="width:${pct}%"></div></div>`;
+}
+
 async function lista(contenedor) {
-  const rotaciones = await listarRotaciones();
-  const elementos = rotaciones
-    .map(
-      (r) => `<li><a href="#/rotaciones/${encodeURIComponent(r.id)}">
-        <div class="titulo">${etiquetaTipo(r)}${esc(r.nombre)}</div>
+  const hoy = hoyISO();
+  const todas = await listarRotaciones();
+  const colores = coloresRotaciones(todas, NUM_COLORES);
+  const ordenadas = ordenarRotaciones(todas, hoy);
+  const tarjeta = (r) => {
+    const estado = estadoRotacion(r, hoy);
+    const p = estado === 'en-curso' && progresoRotacion(r, hoy);
+    const marca = estado === 'en-curso' ? '<span class="estado-rot en-curso">En curso</span>' : estado === 'proxima' ? '<span class="estado-rot">Próxima</span>' : '';
+    return `<li class="rot-${estado} ${claseColorRotacion(r, colores)}"><a href="#/rotaciones/${encodeURIComponent(r.id)}">
+        <div class="titulo">${esc(r.nombre)} ${etiquetaTipo(r)}${marca}</div>
         <div class="detalle">${r.servicio ? esc(r.servicio) + ' · ' : ''}${periodo(r)}</div>
-      </a></li>`,
-    )
-    .join('');
+        ${p ? barraProgreso(p) : ''}
+      </a></li>`;
+  };
+  const activas = ordenadas.filter((r) => estadoRotacion(r, hoy) !== 'terminada');
+  const terminadas = ordenadas.filter((r) => estadoRotacion(r, hoy) === 'terminada');
 
   contenedor.innerHTML = `
     ${cabecera('Rotaciones')}
     <main>
-      <a class="btn btn-primario" href="#/rotaciones/nueva">+ Nueva rotación</a>
+      ${botonFlotante('#/rotaciones/nueva', 'Nueva rotación', 'rotaciones')}
       ${
-        rotaciones.length
-          ? `<ul class="lista">${elementos}</ul>`
-          : `<div class="vacio"><div class="grande">🏥</div><p>Aún no tienes rotaciones.<br>Pulsa «Nueva rotación» para crear la primera.</p></div>`
+        todas.length
+          ? `<ul class="lista lista-rotaciones">${activas.map(tarjeta).join('')}</ul>
+             ${terminadas.length ? `<h2 class="seccion">Terminadas</h2><ul class="lista lista-rotaciones">${terminadas.map(tarjeta).join('')}</ul>` : ''}`
+          : `<div class="vacio"><div class="grande i-rotacion">${icono('rotacion')}</div><p>Aún no tienes rotaciones.<br>Pulsa el botón <strong>+</strong> para crear la primera.</p></div>`
       }
     </main>`;
 }
 
 async function detalle(contenedor, r) {
   const fila = (etiqueta, valor) => (valor ? `<dt>${etiqueta}</dt><dd>${esc(valor)}</dd>` : '');
-  const [apuntes, sesiones, tareas] = await Promise.all([
+  const [apuntes, sesiones, tareas, todas] = await Promise.all([
     apuntesDe('rotacionId', r.id),
     listarSesiones(),
     tareasDe('rotacionId', r.id),
+    listarRotaciones(),
   ]);
+  const hoy = hoyISO();
+  const estado = estadoRotacion(r, hoy);
+  const p = progresoRotacion(r, hoy);
+  const plural = (n, una, varias) => `${n} ${n === 1 ? una : varias}`;
+  let textoProgreso = '';
+  if (estado === 'en-curso' && p) textoProgreso = `Día ${p.dia} de ${p.total} · ${p.quedan ? `quedan ${plural(p.quedan, 'día', 'días')}` : 'último día'}`;
+  else if (estado === 'proxima' && p) textoProgreso = p.faltan === 1 ? 'Empieza mañana' : `Empieza en ${p.faltan} días`;
+  else if (estado === 'terminada') textoProgreso = 'Terminada';
+  // Horario: si hay un solo tramo que cubre todo el periodo, no se repiten las fechas
+  const unSoloTramo = r.horarios?.length === 1 && r.horarios[0].desde === r.fechaInicio && r.horarios[0].hasta === r.fechaFin;
+  const horario = !r.horarios?.length
+    ? 'Sin horario'
+    : unSoloTramo
+      ? `<strong>${esc(r.horarios[0].horaInicio)}–${esc(r.horarios[0].horaFin)}</strong> · lunes a viernes`
+      : r.horarios.map(textoTramo).join('');
   const mapaSesiones = new Map(sesiones.map((s) => [s.id, s]));
   contenedor.innerHTML = `
-    ${cabecera(r.nombre, { atras: '#/rotaciones' })}
+    ${cabecera(r.nombre, { atras: '#/rotaciones', derecha: botonEditar(`#/rotaciones/${encodeURIComponent(r.id)}/editar`, 'Editar rotación') })}
     <main>
-      <div class="tarjeta">
-        <dl class="datos">
-          <dt>Tipo</dt><dd>${TIPOS_ROTACION[r.tipo] ?? TIPOS_ROTACION.rotacion}</dd>
-          ${fila('Servicio', r.servicio)}
-          <dt>Periodo</dt><dd>${periodo(r)}</dd>
-          <dt>Horario</dt><dd>${
-            r.horarios?.length ? r.horarios.map(textoTramo).join('') : 'Sin horario'
-          }</dd>
-          ${fila('Tutor/a', r.tutor)}
-          ${fila('Notas', r.notas)}
-        </dl>
-        <a class="btn" href="#/rotaciones/${encodeURIComponent(r.id)}/editar">Editar rotación</a>
+      <div class="tarjeta ficha-rotacion ${claseColorRotacion(r, coloresRotaciones(todas, NUM_COLORES))}">
+        <div class="ficha-rotacion-tipo">${icono(r.tipo === 'troncal' ? 'troncal' : 'rotacion')} ${TIPOS_ROTACION[r.tipo] ?? TIPOS_ROTACION.rotacion}${r.servicio ? ` · ${esc(r.servicio)}` : ''}</div>
+        <div class="ficha-rotacion-periodo">${periodo(r)}</div>
+        <div class="ficha-rotacion-horario">${horario}</div>
+        ${p && estado !== 'sin-fechas' ? `${barraProgreso(p)}<p class="ayuda texto-progreso">${textoProgreso}</p>` : ''}
+        ${r.tutor || r.notas ? `<dl class="datos">${fila('Tutor/a', r.tutor)}${fila('Notas', r.notas)}</dl>` : ''}
       </div>
 
-      <h2 class="seccion">Apuntes de esta rotación${apuntes.length ? ` (${apuntes.length})` : ''}</h2>
-      <a class="btn btn-primario" href="#/apuntes/nuevo/rotacion/${encodeURIComponent(r.id)}">+ Añadir apunte</a>
+      <div class="cabecera-seccion">
+        <h2 class="seccion">${icono('apunte', 'i-apunte')} Apuntes${apuntes.length ? ` (${apuntes.length})` : ''}</h2>
+        <a class="btn btn-mini btn-anadir btn-anadir-apunte" href="#/apuntes/nuevo/rotacion/${encodeURIComponent(r.id)}" aria-label="Añadir apunte a esta rotación">${icono('mas')} Añadir</a>
+      </div>
       ${listaApuntesHTML(apuntes, { sesiones: mapaSesiones, vacio: 'Todavía no hay apuntes de esta rotación.' })}
 
-      ${seccionTareasHTML(tareas, { titulo: 'Tareas de esta rotación', nuevaHref: `#/tareas/nueva/rotacion/${encodeURIComponent(r.id)}` })}
+      ${seccionTareasHTML(tareas, { titulo: 'Tareas', nuevaHref: `#/tareas/nueva/rotacion/${encodeURIComponent(r.id)}` })}
 
       <button class="btn btn-peligro boton-final" id="borrar" type="button">Borrar rotación</button>
     </main>`;
@@ -188,9 +219,8 @@ async function formulario(contenedor, r) {
 
         <label for="notas">Notas</label>
         <textarea id="notas" name="notas" maxlength="5000">${v('notas')}</textarea>
-        <p class="aviso aviso-mini">⚠️ ${AVISO_PACIENTES}</p>
-
         <p class="aviso" id="error" hidden></p>
+        ${notaPacientes()}
         <button class="btn btn-primario" type="submit">Guardar</button>
         <a class="btn" href="${volver}">Cancelar</a>
       </form>

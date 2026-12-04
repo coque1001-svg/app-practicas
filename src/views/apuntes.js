@@ -6,7 +6,8 @@
 //   #/apuntes/nuevo/rotacion/<id>   nuevo apunte ya ligado a una rotación
 //   #/apuntes/<id>                  ficha
 //   #/apuntes/<id>/editar           editar
-import { cabecera, esc, toast, AVISO_PACIENTES } from '../ui/comun.js';
+import { cabecera, esc, toast, notaPacientes, botonFlotante, botonEditar } from '../ui/comun.js';
+import { icono, estrellaSVG } from '../ui/iconos.js';
 import { fechaLegible } from '../db/modelo.js';
 import { hoyISO } from '../export/compartir.js';
 import { ir } from '../router.js';
@@ -45,13 +46,13 @@ async function nombres() {
   };
 }
 
-/** Etiquetas pequeñas "🎓 sesión" y "🏥 rotación" de un apunte. */
+/** Sesión y rotación de un apunte, con sus iconos. */
 function origen(a, n) {
   const s = a.sesionId && n.sesion.get(a.sesionId);
   const r = a.rotacionId && n.rotacion.get(a.rotacionId);
   const partes = [];
-  if (s) partes.push(`🎓 ${esc(s.titulo)}`);
-  if (r) partes.push(`🏥 ${esc(r.nombre)}`);
+  if (s) partes.push(`${icono('sesion', 'i-sesion')} ${esc(s.titulo)}`);
+  if (r) partes.push(`${icono('rotacion', 'i-rotacion')} ${esc(r.nombre)}`);
   return partes.length ? partes.join(' · ') : 'Sin clasificar';
 }
 
@@ -71,7 +72,7 @@ function chipsHTML(etiquetas) {
 function botonEstrella(a) {
   const on = Boolean(a.repasar);
   return `<button type="button" class="estrella${on ? ' activa' : ''}" data-estrella="${esc(a.id)}"
-    aria-pressed="${on}" aria-label="Estrella" title="Estrella">${on ? '⭐' : '☆'}</button>`;
+    aria-pressed="${on}" aria-label="Estrella" title="Estrella">${estrellaSVG(on)}</button>`;
 }
 
 /**
@@ -94,7 +95,7 @@ export function activarEstrellas(zona, alCambiar) {
     }
     boton.setAttribute('aria-pressed', String(valor));
     boton.classList.toggle('activa', valor);
-    boton.textContent = valor ? '⭐' : '☆';
+    boton.innerHTML = estrellaSVG(valor);
     toast(valor ? '⭐ Marcado' : 'Estrella quitada');
     alCambiar?.(boton.dataset.estrella, valor);
   });
@@ -111,7 +112,7 @@ export function listaApuntesHTML(apuntes, { n = null, sesiones = null, vacio = '
   const extra = (a) => {
     if (n) return ` · ${origen(a, n)}`;
     const s = sesiones && a.sesionId && sesiones.get(a.sesionId);
-    return s ? ` · 🎓 ${esc(s.titulo)}` : '';
+    return s ? ` · ${icono('sesion', 'i-sesion')} ${esc(s.titulo)}` : '';
   };
   const elementos = apuntes
     .map(
@@ -142,8 +143,8 @@ async function lista(contenedor) {
     contenedor.innerHTML = `
       ${cabecera('Apuntes')}
       <main>
-        <a class="btn btn-primario" href="#/apuntes/nuevo">+ Nuevo apunte</a>
-        <div class="vacio"><div class="grande">📝</div><p>Aún no tienes apuntes.<br>Guarda aquí lo que aprendes en cada sesión y rotación.</p></div>
+        ${botonFlotante('#/apuntes/nuevo', 'Nuevo apunte', 'apuntes')}
+        <div class="vacio"><div class="grande i-apunte">${icono('apunte')}</div><p>Aún no tienes apuntes.<br>Guarda aquí lo que aprendes en cada sesión y rotación.</p></div>
       </main>`;
     return;
   }
@@ -154,7 +155,7 @@ async function lista(contenedor) {
   const sesUsadas = conApuntes('sesionId');
   const opcionesRot = n.rotaciones
     .filter((r) => rotUsadas.has(r.id))
-    .map((r) => `<option value="rot:${esc(r.id)}">🏥 ${esc(r.nombre)}</option>`)
+    .map((r) => `<option value="rot:${esc(r.id)}">${esc(r.nombre)}</option>`)
     .join('');
   const opcionesSes = [...n.sesiones]
     .filter((s) => sesUsadas.has(s.id))
@@ -172,7 +173,7 @@ async function lista(contenedor) {
   const nEstrellas = apuntes.filter((a) => a.repasar).length;
   const chipsFiltro = `
     <div class="filtro-chips" role="group" aria-label="Filtrar por estrella o etiqueta">
-      <button type="button" class="chip chip-filtro" data-repasar aria-label="Solo con estrella">⭐ <small>${nEstrellas}</small></button>
+      <button type="button" class="chip chip-filtro" data-repasar aria-label="Solo con estrella">${estrellaSVG(true)} <small>${nEstrellas}</small></button>
       ${etiquetas
         .map((e) => `<button type="button" class="chip chip-filtro" data-etiqueta="${esc(e.nombre)}">${esc(e.nombre)} <small>${e.n}</small></button>`)
         .join('')}
@@ -181,9 +182,9 @@ async function lista(contenedor) {
   contenedor.innerHTML = `
     ${cabecera('Apuntes')}
     <main>
-      <a class="btn btn-primario" href="#/apuntes/nuevo">+ Nuevo apunte</a>
+      ${botonFlotante('#/apuntes/nuevo', 'Nuevo apunte', 'apuntes')}
       <div class="buscador">
-        <input id="buscar" type="search" placeholder="🔍 Buscar en los apuntes" value="${esc(busqueda.texto)}" autocomplete="off" aria-label="Buscar en los apuntes">
+        <input id="buscar" type="search" placeholder="Buscar en los apuntes" value="${esc(busqueda.texto)}" autocomplete="off" aria-label="Buscar en los apuntes">
         <select id="filtro" aria-label="Filtrar apuntes">
           <option value="">Todos los apuntes</option>
           ${haySinClasificar ? '<option value="sin">Sin clasificar</option>' : ''}
@@ -194,7 +195,7 @@ async function lista(contenedor) {
       ${chipsFiltro}
       <p class="ayuda" id="cuenta"></p>
       <div id="resultados"></div>
-      <button class="btn" id="exportar" type="button">📝 Exportar estos apuntes para Claude</button>
+      <button class="btn" id="exportar" type="button">${icono('claude')} Exportar estos apuntes para Claude</button>
     </main>`;
 
   const campoBuscar = contenedor.querySelector('#buscar');
@@ -256,7 +257,7 @@ async function ficha(contenedor, a) {
   const s = a.sesionId && n.sesion.get(a.sesionId);
   const r = a.rotacionId && n.rotacion.get(a.rotacionId);
   contenedor.innerHTML = `
-    ${cabecera(a.titulo || 'Apunte', { atras: '#/apuntes' })}
+    ${cabecera(a.titulo || 'Apunte', { atras: '#/apuntes', derecha: botonEditar(`#/apuntes/${encodeURIComponent(a.id)}/editar`) })}
     <main>
       <div class="tarjeta">
         <div class="ficha-apunte-arriba">
@@ -271,14 +272,13 @@ async function ficha(contenedor, a) {
         </div>
         <dl class="datos">
           <dt>Fecha</dt><dd>${fechaLegible(a.fecha)}</dd>
-          ${s ? `<dt>Sesión</dt><dd><a href="#/sesiones/${encodeURIComponent(s.id)}">🎓 ${esc(s.titulo)}</a> · ${fechaLegible(s.fecha)}</dd>` : ''}
-          ${r ? `<dt>Rotación</dt><dd><a href="#/rotaciones/${encodeURIComponent(r.id)}">🏥 ${esc(r.nombre)}</a></dd>` : ''}
+          ${s ? `<dt>Sesión</dt><dd><a href="#/sesiones/${encodeURIComponent(s.id)}">${icono('sesion', 'i-sesion')} ${esc(s.titulo)}</a> · ${fechaLegible(s.fecha)}</dd>` : ''}
+          ${r ? `<dt>Rotación</dt><dd><a href="#/rotaciones/${encodeURIComponent(r.id)}">${icono('rotacion', 'i-rotacion')} ${esc(r.nombre)}</a></dd>` : ''}
           ${!s && !r ? '<dt>Clasificación</dt><dd>Sin clasificar</dd>' : ''}
         </dl>
       </div>
       <div class="tarjeta texto-apunte">${a.texto ? esc(a.texto) : '<span class="ayuda">Sin texto</span>'}</div>
-      <a class="btn btn-primario" href="#/apuntes/${encodeURIComponent(a.id)}/editar">Editar</a>
-      <button class="btn btn-peligro" id="borrar" type="button">Borrar</button>
+      <button class="btn btn-peligro boton-final" id="borrar" type="button">Borrar apunte</button>
     </main>`;
 
   const main = contenedor.querySelector('main');
@@ -337,50 +337,8 @@ async function formulario(contenedor, a, inicial = {}) {
           <input id="titulo" name="titulo" required maxlength="160" value="${esc(valores.titulo)}" placeholder="Ej.: Cálculo de osmolaridad" autocomplete="off">
           <label class="estrella-form" title="Estrella">
             <input type="checkbox" name="repasar" ${a?.repasar ? 'checked' : ''} aria-label="Estrella">
-            <span aria-hidden="true"></span>
+            <span aria-hidden="true">${estrellaSVG(false)}</span>
           </label>
-        </div>
-
-        <label for="texto">Apunte</label>
-        <textarea id="texto" name="texto" class="texto-largo" maxlength="200000" placeholder="Lo que quieras guardar…">${esc(valores.texto)}</textarea>
-        <div class="herramientas-texto">
-          <button class="btn" id="btn-pegar" type="button">📋 Pegar</button>
-          <button class="btn" id="btn-pdf" type="button">📄 Texto desde un PDF</button>
-          <input type="file" id="archivo-pdf" accept="application/pdf,.pdf" hidden>
-        </div>
-        <p class="ayuda" id="estado-pdf" role="status">${
-          inicial.compartido ? '✅ Texto recibido desde otra app. Revísalo, ponle título y elige su sesión o rotación.' : ''
-        }</p>
-        <details class="guia-lens">
-          <summary>📷 ¿Apuntes a mano, una foto o una pizarra? Pásalos a texto</summary>
-          <p class="ayuda">Tu móvil ya sabe leer el texto de las fotos (también la letra a mano). Copia el texto y pégalo aquí con «📋 Pegar».</p>
-          <p><strong>Android (Google Lens)</strong></p>
-          <ol class="pasos">
-            <li>Haz la foto o ábrela en <strong>Google Fotos</strong>.</li>
-            <li>Pulsa <strong>Lens</strong> (o el icono de la cámara con lupa) y elige <strong>Texto</strong>.</li>
-            <li>Pulsa <strong>Seleccionar todo</strong> y después <strong>Copiar</strong>.</li>
-            <li>Vuelve aquí y pulsa <strong>📋 Pegar</strong>.</li>
-          </ol>
-          <p class="ayuda">⚡ Más rápido, si tienes la app instalada: en Lens pulsa <strong>Compartir</strong> (en vez de Copiar)
-            y elige <strong>Mis Prácticas</strong>. Se abre un apunte nuevo con el texto ya puesto.</p>
-          <p><strong>iPhone (Texto en vivo)</strong></p>
-          <ol class="pasos">
-            <li>Abre la foto en <strong>Fotos</strong> y pulsa el icono de <strong>Texto en vivo</strong> (abajo a la derecha).</li>
-            <li>Mantén pulsado el texto, elige <strong>Seleccionar todo</strong> y <strong>Copiar</strong>.</li>
-            <li>Vuelve aquí y pulsa <strong>📋 Pegar</strong>.</li>
-          </ol>
-          <p class="ayuda">Revisa el texto: con letra a mano puede haber errores. La foto no se guarda en la app.</p>
-        </details>
-        <p class="aviso aviso-mini">⚠️ ${AVISO_PACIENTES} Tampoco importes documentos que los contengan.</p>
-
-        <label for="nueva-etiqueta">Etiquetas</label>
-        <div class="editor-etiquetas">
-          <div class="chips" id="etiquetas-elegidas"></div>
-          <div class="fila-etiqueta">
-            <input id="nueva-etiqueta" maxlength="${MAX_LARGO_ETIQUETA}" placeholder="Ej.: ECOE, ANTIBIÓTICOS…" autocomplete="off" enterkeyhint="done">
-            <button class="btn btn-mini" id="anadir-etiqueta" type="button">Añadir</button>
-          </div>
-          <div class="chips sugerencias" id="sugerencias"></div>
         </div>
 
         <label for="fecha">Fecha <span class="obligatorio">*</span></label>
@@ -399,7 +357,52 @@ async function formulario(contenedor, a, inicial = {}) {
         </select>
         <p class="ayuda">Al elegir una sesión, su fecha y su rotación se rellenan solas.</p>
 
+        <label for="texto">Apunte</label>
+        <textarea id="texto" name="texto" class="texto-largo" maxlength="200000" placeholder="Lo que quieras guardar…">${esc(valores.texto)}</textarea>
+        <details class="importar-texto">
+          <summary class="btn">${icono('importar')} Importar texto…</summary>
+          <div class="herramientas-texto">
+            <button class="btn" id="btn-pegar" type="button">${icono('pegar')} Pegar</button>
+            <button class="btn" id="btn-pdf" type="button">${icono('pdf')} Desde un PDF</button>
+            <input type="file" id="archivo-pdf" accept="application/pdf,.pdf" hidden>
+          </div>
+          <details class="guia-lens">
+            <summary>${icono('foto')} ¿Apuntes a mano, una foto o una pizarra?</summary>
+            <p class="ayuda">Tu móvil ya sabe leer el texto de las fotos (también la letra a mano). Copia el texto y pégalo aquí con «Pegar».</p>
+            <p><strong>Android (Google Lens)</strong></p>
+            <ol class="pasos">
+              <li>Haz la foto o ábrela en <strong>Google Fotos</strong>.</li>
+              <li>Pulsa <strong>Lens</strong> (o el icono de la cámara con lupa) y elige <strong>Texto</strong>.</li>
+              <li>Pulsa <strong>Seleccionar todo</strong> y después <strong>Copiar</strong>.</li>
+              <li>Vuelve aquí y pulsa <strong>Pegar</strong>.</li>
+            </ol>
+            <p class="ayuda"><strong>Más rápido</strong>, si tienes la app instalada: en Lens pulsa <strong>Compartir</strong> (en vez de Copiar)
+              y elige <strong>Mis Prácticas</strong>. Se abre un apunte nuevo con el texto ya puesto.</p>
+            <p><strong>iPhone (Texto en vivo)</strong></p>
+            <ol class="pasos">
+              <li>Abre la foto en <strong>Fotos</strong> y pulsa el icono de <strong>Texto en vivo</strong> (abajo a la derecha).</li>
+              <li>Mantén pulsado el texto, elige <strong>Seleccionar todo</strong> y <strong>Copiar</strong>.</li>
+              <li>Vuelve aquí y pulsa <strong>Pegar</strong>.</li>
+            </ol>
+            <p class="ayuda">Revisa el texto: con letra a mano puede haber errores. La foto no se guarda en la app.</p>
+          </details>
+        </details>
+        <p class="ayuda" id="estado-pdf" role="status">${
+          inicial.compartido ? '✔ Texto recibido desde otra app. Revísalo, ponle título y elige su sesión o rotación.' : ''
+        }</p>
+
+        <label for="nueva-etiqueta">Etiquetas</label>
+        <div class="editor-etiquetas">
+          <div class="chips" id="etiquetas-elegidas"></div>
+          <div class="fila-etiqueta">
+            <input id="nueva-etiqueta" maxlength="${MAX_LARGO_ETIQUETA}" placeholder="Ej.: ECOE, ANTIBIÓTICOS…" autocomplete="off" enterkeyhint="done">
+            <button class="btn btn-mini" id="anadir-etiqueta" type="button">Añadir</button>
+          </div>
+          <div class="chips sugerencias" id="sugerencias"></div>
+        </div>
+
         <p class="aviso" id="error" hidden></p>
+        ${notaPacientes('Tampoco importes documentos que los contengan.')}
         <button class="btn btn-primario" type="submit">Guardar</button>
         <a class="btn" href="${volver}">Cancelar</a>
       </form>
@@ -540,7 +543,7 @@ function prepararImportarPDF(form) {
       }
       cajaTexto.value = cajaTexto.value.trim() ? `${cajaTexto.value.trim()}\n\n${texto}` : texto;
       if (!cajaTitulo.value.trim()) cajaTitulo.value = archivo.name.replace(/\.pdf$/i, '').replace(/[_-]+/g, ' ').trim().slice(0, 160);
-      estado.textContent = `✅ Texto de ${paginas} página(s) añadido (${texto.length.toLocaleString('es-ES')} caracteres). Revísalo y quita lo que no necesites antes de guardar.`;
+      estado.textContent = `✔ Texto de ${paginas} página(s) añadido (${texto.length.toLocaleString('es-ES')} caracteres). Revísalo y quita lo que no necesites antes de guardar.`;
       cajaTexto.scrollIntoView({ block: 'center', behavior: 'smooth' });
     } catch (e) {
       estado.textContent = `⚠️ ${e.message || 'No se ha podido leer el PDF.'}`;

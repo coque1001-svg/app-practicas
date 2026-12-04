@@ -1,5 +1,6 @@
 // Pantalla de Ajustes: privacidad, copia de seguridad, espacio, protección de datos e instalación.
 import { cabecera, esc, toast, AVISO_PACIENTES } from '../ui/comun.js';
+import { icono } from '../ui/iconos.js';
 import { MODULOS, NOMBRES_MODULOS } from '../db/modelo.js';
 import { db } from '../db/database.js';
 import { exportarJSON, leerCopia, importarCopia, resumenCopia } from '../export/backup.js';
@@ -57,7 +58,7 @@ export async function vistaAjustes(contenedor) {
         <h2>Exportar para Claude</h2>
         <p class="ayuda">Un texto ordenado con tus rotaciones, sesiones y apuntes para pegarlo en un chat con Claude
           junto con la guía de prácticas. No sirve como copia de seguridad.</p>
-        <a class="btn btn-primario" href="#/exportar-claude">📝 Exportar para Claude</a>
+        <a class="btn btn-primario" href="#/exportar-claude">${icono('claude')} Exportar para Claude</a>
       </section>
 
       <section class="tarjeta">
@@ -163,7 +164,7 @@ async function mostrarPersistencia(caja) {
   }
   const protegido = await navigator.storage.persisted();
   if (protegido) {
-    caja.innerHTML = '<p>✅ <strong>Datos protegidos.</strong> El navegador no los borrará para liberar espacio.</p>';
+    caja.innerHTML = '<p><strong>✔ Datos protegidos.</strong> El navegador no los borrará para liberar espacio.</p>';
     return;
   }
   caja.innerHTML = `
@@ -184,7 +185,7 @@ async function mostrarPersistencia(caja) {
 
 function mostrarGuiaInstalacion(caja) {
   if (estaInstalada()) {
-    caja.innerHTML = '<h2>Instalación</h2><p>✅ La app está instalada en tu pantalla de inicio.</p>';
+    caja.innerHTML = '<h2>Instalación</h2><p>✔ La app está instalada en tu pantalla de inicio.</p>';
     return;
   }
   const ios = `

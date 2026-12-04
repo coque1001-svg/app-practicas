@@ -3,7 +3,8 @@
 //   #/sesiones/nueva/AAAA-MM-DD   nueva sesión ese día
 //   #/sesiones/<id>               ficha de la sesión con sus apuntes
 //   #/sesiones/<id>/editar        editar
-import { cabecera, esc, toast, campoHora, AVISO_PACIENTES } from '../ui/comun.js';
+import { cabecera, esc, toast, campoHora, notaPacientes, botonEditar } from '../ui/comun.js';
+import { icono } from '../ui/iconos.js';
 import { fechaLegible } from '../db/modelo.js';
 import { ir } from '../router.js';
 import { listarRotaciones, obtenerRotacion } from '../db/rotaciones.js';
@@ -49,26 +50,27 @@ async function ficha(contenedor, s) {
   const horas = textoHoras(s);
 
   contenedor.innerHTML = `
-    ${cabecera('Sesión de formación', { atras: INICIO })}
+    ${cabecera('Sesión de formación', { atras: INICIO, derecha: botonEditar(`${fichaDe(s.id)}/editar`, 'Editar sesión') })}
     <main>
-      <div class="tarjeta">
-        <h2 class="titulo-ficha">🎓 ${esc(s.titulo)}</h2>
+      <div class="tarjeta ficha-sesion">
+        <h2 class="titulo-ficha">${icono('sesion', 'i-sesion')} ${esc(s.titulo)}</h2>
         <dl class="datos">
           <dt>Fecha</dt><dd>${fechaLegible(s.fecha)}${horas ? ` · ${horas}` : ''}</dd>
           ${s.lugar ? `<dt>Lugar</dt><dd>${esc(s.lugar)}</dd>` : ''}
           <dt>Rotación</dt><dd>${
-            rotacion ? `<a href="#/rotaciones/${encodeURIComponent(rotacion.id)}">🏥 ${esc(rotacion.nombre)}</a>` : 'Ninguna (sesión general)'
+            rotacion ? `<a href="#/rotaciones/${encodeURIComponent(rotacion.id)}">${icono('rotacion', 'i-rotacion')} ${esc(rotacion.nombre)}</a>` : 'Ninguna (sesión general)'
           }</dd>
           ${s.notas ? `<dt>Notas</dt><dd>${esc(s.notas)}</dd>` : ''}
         </dl>
-        <a class="btn" href="${fichaDe(s.id)}/editar">Editar sesión</a>
       </div>
 
-      <h2 class="seccion">Apuntes de esta sesión${apuntes.length ? ` (${apuntes.length})` : ''}</h2>
-      <a class="btn btn-primario" href="#/apuntes/nuevo/sesion/${encodeURIComponent(s.id)}">+ Añadir apunte</a>
+      <div class="cabecera-seccion">
+        <h2 class="seccion">${icono('apunte', 'i-apunte')} Apuntes${apuntes.length ? ` (${apuntes.length})` : ''}</h2>
+        <a class="btn btn-mini btn-anadir btn-anadir-apunte" href="#/apuntes/nuevo/sesion/${encodeURIComponent(s.id)}" aria-label="Añadir apunte a esta sesión">${icono('mas')} Añadir</a>
+      </div>
       ${listaApuntesHTML(apuntes, { vacio: 'Todavía no hay apuntes de esta sesión.' })}
 
-      ${seccionTareasHTML(tareas, { titulo: 'Tareas de esta sesión', nuevaHref: `#/tareas/nueva/sesion/${encodeURIComponent(s.id)}` })}
+      ${seccionTareasHTML(tareas, { titulo: 'Tareas', nuevaHref: `#/tareas/nueva/sesion/${encodeURIComponent(s.id)}` })}
     </main>`;
 
   // Al marcar una tarea, se vuelve a pintar la ficha (pasa a Hechas o vuelve a Pendientes)
@@ -111,9 +113,8 @@ async function formulario(contenedor, s, fechaInicial = '') {
 
         <label for="notas">Notas</label>
         <textarea id="notas" name="notas" maxlength="5000">${v('notas')}</textarea>
-        <p class="aviso aviso-mini">⚠️ ${AVISO_PACIENTES}</p>
-
         <p class="aviso" id="error" hidden></p>
+        ${notaPacientes()}
         <button class="btn btn-primario" type="submit">Guardar</button>
         ${editando ? '<button class="btn btn-peligro" id="borrar" type="button">Borrar sesión</button>' : ''}
         <a class="btn" href="${volver}">Cancelar</a>

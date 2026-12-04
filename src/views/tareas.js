@@ -6,7 +6,8 @@
 //   #/tareas/nueva/rotacion/<id>    nueva tarea ligada a una rotación
 //   #/tareas/nueva/fecha/<AAAA-MM-DD>  nueva tarea con esa fecha límite (desde el Inicio)
 //   #/tareas/<id>                   editar
-import { cabecera, esc, toast, AVISO_PACIENTES } from '../ui/comun.js';
+import { cabecera, esc, toast, notaPacientes, botonFlotante } from '../ui/comun.js';
+import { icono } from '../ui/iconos.js';
 import { fechaLegible, PRIORIDADES, DIAS_AVISO } from '../db/modelo.js';
 import { hoyISO } from '../export/compartir.js';
 import { ir } from '../router.js';
@@ -66,8 +67,8 @@ export function listaTareasHTML(tareas, { hoy = hoyISO(), n = null, vacio = 'No 
     const origen = [];
     const s = n && t.sesionId && n.sesion.get(t.sesionId);
     const r = n && t.rotacionId && n.rotacion.get(t.rotacionId);
-    if (s) origen.push(`🎓 ${esc(s.titulo)}`);
-    if (r) origen.push(`🏥 ${esc(r.nombre)}`);
+    if (s) origen.push(`${icono('sesion', 'i-sesion')} ${esc(s.titulo)}`);
+    if (r) origen.push(`${icono('rotacion', 'i-rotacion')} ${esc(r.nombre)}`);
     const detalle = [
       t.prioridad !== 'normal' ? `<span class="prioridad p-${t.prioridad}">${PRIORIDADES[t.prioridad]}</span>` : '',
       aviso ? `<span class="aviso-tarea a-${aviso}">${TEXTO_AVISO[aviso]}</span>` : '',
@@ -96,8 +97,10 @@ export function seccionTareasHTML(tareas, { titulo, nuevaHref, hoy = hoyISO() })
   const hechas = tareas.filter((t) => t.estado === 'hecha');
   return `
     <div class="bloque-tareas">
-      <h2 class="seccion">${esc(titulo)}${pendientes.length ? ` (${pendientes.length} pendiente${pendientes.length === 1 ? '' : 's'})` : ''}</h2>
-      <a class="btn" href="${nuevaHref}">+ Añadir tarea</a>
+      <div class="cabecera-seccion">
+        <h2 class="seccion">${icono('tarea', 'i-tarea')} ${esc(titulo)}${pendientes.length ? ` (${pendientes.length} pendiente${pendientes.length === 1 ? '' : 's'})` : ''}</h2>
+        <a class="btn btn-mini btn-anadir btn-anadir-tarea" href="${nuevaHref}" aria-label="Añadir tarea">${icono('mas')} Añadir</a>
+      </div>
       ${listaTareasHTML(pendientes, { hoy, vacio: 'No hay tareas pendientes.' })}
       ${hechas.length ? `<details class="hechas"><summary>Hechas (${hechas.length})</summary>${listaTareasHTML(hechas, { hoy })}</details>` : ''}
     </div>`;
@@ -126,17 +129,17 @@ async function lista(contenedor) {
   contenedor.innerHTML = `
     ${cabecera('Tareas')}
     <main>
-      <a class="btn btn-primario" href="#/tareas/nueva">+ Nueva tarea</a>
+      ${botonFlotante('#/tareas/nueva', 'Nueva tarea', 'tareas')}
       ${
         tareas.length
           ? `<h2 class="seccion">Pendientes (${pendientes.length})</h2>
-             ${listaTareasHTML(pendientes, { hoy, n, vacio: '¡Nada pendiente! 🎉' })}
+             ${listaTareasHTML(pendientes, { hoy, n, vacio: '¡Nada pendiente!' })}
              ${
                hechas.length
                  ? `<details class="hechas"><summary>Hechas (${hechas.length})</summary>${listaTareasHTML(hechas, { hoy, n })}</details>`
                  : ''
              }`
-          : `<div class="vacio"><div class="grande">✅</div><p>Aún no tienes tareas.<br>Apunta aquí dudas para el tutor, trabajos o lecturas pendientes.</p></div>`
+          : `<div class="vacio"><div class="grande i-tarea">${icono('tarea')}</div><p>Aún no tienes tareas.<br>Apunta aquí dudas para el tutor, trabajos o lecturas pendientes.</p></div>`
       }
     </main>`;
 
@@ -213,9 +216,8 @@ async function formulario(contenedor, t, inicial = {}) {
 
         <label for="notas">Notas</label>
         <textarea id="notas" name="notas" maxlength="5000">${esc(valores.notas)}</textarea>
-        <p class="aviso aviso-mini">⚠️ ${AVISO_PACIENTES}</p>
-
         <p class="aviso" id="error" hidden></p>
+        ${notaPacientes()}
         <button class="btn btn-primario" type="submit">Guardar</button>
         ${editando ? '<button class="btn btn-peligro" id="borrar" type="button">Borrar tarea</button>' : ''}
         <a class="btn" href="${volver}">Cancelar</a>
