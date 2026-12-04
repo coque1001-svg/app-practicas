@@ -4,6 +4,9 @@ La app muestra en ⚙️ Ajustes las novedades de las últimas versiones, leída
 Formato: un título `## versión — fecha` por versión (la más nueva arriba) y una línea `- ` por cambio, en lenguaje sencillo.
 La versión de arriba debe coincidir con la de `package.json` (lo comprueba un test).
 
+## 0.10.1 — 2026-12-04
+- Se elimina Horas por completo: ya no aparece en ningún sitio ni en las copias de seguridad. Tus rotaciones, sesiones, apuntes y tareas no cambian.
+
 ## 0.10.0 — 2026-12-04
 - Nueva pestaña «Sesiones» en la barra de abajo: todas tus sesiones de formación, las próximas arriba (la de hoy marcada) y las pasadas debajo.
 - Cada sesión muestra su fecha, hora, lugar y rotación (con su color), los títulos de sus apuntes y un botón «+ Apunte» para añadir uno directamente.
