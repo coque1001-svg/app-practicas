@@ -4,6 +4,16 @@ La app muestra en ⚙️ Ajustes las novedades de las últimas versiones, leída
 Formato: un título `## versión — fecha` por versión (la más nueva arriba) y una línea `- ` por cambio, en lenguaje sencillo.
 La versión de arriba debe coincidir con la de `package.json` (lo comprueba un test).
 
+## 0.9.0 — 2026-12-04
+- Diseño nuevo con los colores del icono: cada parte de la app tiene su color (rotaciones azul, sesiones rosa, tareas naranja, apuntes morado) e iconos que se ven igual en todos los móviles.
+- Icono nuevo de la app. Si en tu móvil no cambia, quita la app de la pantalla de inicio y vuelve a añadirla (tus datos se conservan).
+- Inicio más compacto: los avisos ocupan una línea y el calendario se ve nada más abrir. Los fines de semana y festivos se ven con el número apagado.
+- Botón redondo «+» abajo a la derecha para crear rotaciones, tareas y apuntes; en las fichas, «+ Añadir» junto a cada sección y el lápiz para editar arriba.
+- Rotaciones con su color del calendario, marcadas «En curso» con una barra de progreso; en la ficha, en qué día de la rotación estás y cuántos quedan.
+- Apuntes: tarjetas más cortas y formulario reordenado (fecha, sesión y rotación primero; Pegar, PDF y fotos dentro de «Importar texto…»).
+- El aviso de no introducir datos de pacientes ahora va junto al botón Guardar, más discreto. Las tareas sin prisa salen en verde.
+- Ajustes en apartados plegables. La pestaña Horas queda oculta por ahora (sus datos se conservan).
+
 ## 0.8.1 — 2026-12-04
 - Calendario: si dos rotaciones coinciden el mismo día, la franja de color se reparte y se ven las dos (antes solo salía una).
 
