@@ -2,7 +2,7 @@
 import 'fake-indexeddb/auto';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { db } from '../src/db/database.js';
-import { crearApunte, obtenerApunte, editarApunte, borrarApunte, listarApuntes, apuntesDe, filtrarApuntes } from '../src/db/apuntes.js';
+import { crearApunte, obtenerApunte, editarApunte, borrarApunte, listarApuntes, apuntesDe, filtrarApuntes, limpiarEtiquetas, todasLasEtiquetas, marcarRepasar } from '../src/db/apuntes.js';
 import { crearRotacion, borrarRotacion, contarRelacionados } from '../src/db/rotaciones.js';
 import { crearSesion, borrarSesion, contarApuntesDeSesion } from '../src/db/sesiones.js';
 
@@ -71,5 +71,55 @@ describe('Buscar y filtrar apuntes', () => {
     expect(ids(filtrarApuntes(lista, { filtro: 'ses:s1' }))).toEqual(['1']);
     expect(ids(filtrarApuntes(lista, { filtro: 'sin' }))).toEqual(['3']);
     expect(ids(filtrarApuntes(lista, { filtro: 'rot:r1', texto: 'osmolaridad' }))).toEqual(['1']);
+  });
+});
+
+describe('Etiquetas y ⭐', () => {
+  it('limpia las etiquetas: espacios, vacías, # y repetidas (sin mirar mayúsculas ni tildes)', () => {
+    expect(limpiarEtiquetas(['  ECOE ', 'ecoe', '', '#Nutrición', 'nutricion', 'Antibióticos   IV'])).toEqual(['ECOE', 'Nutrición', 'Antibióticos IV']);
+    expect(limpiarEtiquetas('ECOE, Nutrición ,,')).toEqual(['ECOE', 'Nutrición']);
+    expect(limpiarEtiquetas(undefined)).toEqual([]);
+    expect(limpiarEtiquetas(['x'.repeat(60)])[0]).toHaveLength(40);
+    expect(limpiarEtiquetas(Array.from({ length: 30 }, (_, i) => `e${i}`))).toHaveLength(20);
+  });
+
+  it('usa la forma ya existente de una etiqueta', () => {
+    expect(limpiarEtiquetas(['ecoe', 'nueva'], ['ECOE', 'Nutrición'])).toEqual(['ECOE', 'nueva']);
+  });
+
+  it('guarda etiquetas y ⭐; al editar sin indicar la ⭐ se conserva', async () => {
+    const a1 = await crearApunte({ titulo: 'Uno', fecha: '2026-10-15', etiquetas: ['ECOE'] });
+    expect(a1).toMatchObject({ etiquetas: ['ECOE'], repasar: false });
+    const a2 = await crearApunte({ titulo: 'Dos', fecha: '2026-10-16', etiquetas: ['ecoe', 'Nutrición'], repasar: true });
+    expect(a2).toMatchObject({ etiquetas: ['ECOE', 'Nutrición'], repasar: true }); // «ecoe» se escribe como ya existía
+
+    await marcarRepasar(a1.id, true);
+    expect((await obtenerApunte(a1.id)).repasar).toBe(true);
+    await editarApunte(a1.id, { titulo: 'Uno bis', fecha: '2026-10-15', etiquetas: [] });
+    expect(await obtenerApunte(a1.id)).toMatchObject({ titulo: 'Uno bis', etiquetas: [], repasar: true });
+    await editarApunte(a1.id, { titulo: 'Uno bis', fecha: '2026-10-15', etiquetas: [], repasar: false });
+    expect((await obtenerApunte(a1.id)).repasar).toBe(false);
+  });
+
+  it('cuenta las etiquetas usadas, de la más usada a la menos', () => {
+    const lista = [{ etiquetas: ['ECOE', 'Nutrición'] }, { etiquetas: ['ecoe'] }, { etiquetas: ['Antibióticos'] }, {}];
+    expect(todasLasEtiquetas(lista)).toEqual([
+      { nombre: 'ECOE', n: 2 },
+      { nombre: 'Antibióticos', n: 1 },
+      { nombre: 'Nutrición', n: 1 },
+    ]);
+  });
+
+  it('filtra por etiqueta y por ⭐, y la búsqueda encuentra las etiquetas', () => {
+    const lista = [
+      { id: '1', titulo: 'A', texto: '', etiquetas: ['ECOE'], repasar: true },
+      { id: '2', titulo: 'B', texto: '', etiquetas: ['Nutrición'], repasar: false },
+      { id: '3', titulo: 'C', texto: '', etiquetas: [], repasar: true },
+    ];
+    const ids = (r) => r.map((a) => a.id);
+    expect(ids(filtrarApuntes(lista, { etiqueta: 'ecoe' }))).toEqual(['1']);
+    expect(ids(filtrarApuntes(lista, { repasar: true }))).toEqual(['1', '3']);
+    expect(ids(filtrarApuntes(lista, { repasar: true, etiqueta: 'Nutrición' }))).toEqual([]);
+    expect(ids(filtrarApuntes(lista, { texto: 'nutricion' }))).toEqual(['2']);
   });
 });
