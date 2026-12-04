@@ -5,7 +5,7 @@ Formato: un título `## versión — fecha` por versión (la más nueva arriba) 
 La versión de arriba debe coincidir con la de `package.json` (lo comprueba un test).
 
 ## 0.8.0 — 2026-12-04
-- Etiquetas en los apuntes (por ejemplo ECOE, Antibióticos…): se añaden escribiendo o tocando una que ya hayas usado. «ecoe» y «ECOE» cuentan como la misma.
+- Etiquetas en los apuntes (por ejemplo ECOE, ANTIBIÓTICOS…): se añaden escribiendo o tocando una que ya hayas usado. Se guardan siempre en mayúsculas, así «ecoe» y «ECOE» son la misma.
 - ⭐ en cada apunte: se marca o quita con un toque en la lista, en la ficha o junto al título al editarlo.
 - En la pestaña Apuntes, filtros rápidos por ⭐ y por etiqueta; el buscador también encuentra las etiquetas. Tocar una etiqueta en un apunte muestra todos los que la llevan.
 - «Exportar estos apuntes para Claude» respeta esos filtros, y el texto incluye las etiquetas y la ⭐ de cada apunte.

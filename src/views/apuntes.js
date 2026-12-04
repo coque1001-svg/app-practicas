@@ -377,7 +377,7 @@ async function formulario(contenedor, a, inicial = {}) {
         <div class="editor-etiquetas">
           <div class="chips" id="etiquetas-elegidas"></div>
           <div class="fila-etiqueta">
-            <input id="nueva-etiqueta" maxlength="${MAX_LARGO_ETIQUETA}" placeholder="Ej.: ECOE, Antibióticos…" autocomplete="off" enterkeyhint="done">
+            <input id="nueva-etiqueta" maxlength="${MAX_LARGO_ETIQUETA}" placeholder="Ej.: ECOE, ANTIBIÓTICOS…" autocomplete="off" enterkeyhint="done">
             <button class="btn btn-mini" id="anadir-etiqueta" type="button">Añadir</button>
           </div>
           <div class="chips sugerencias" id="sugerencias"></div>

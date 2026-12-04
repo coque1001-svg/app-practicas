@@ -547,3 +547,5 @@ button.chip { cursor: pointer; font-family: inherit; }
 .estrella-form input:checked + span::before { content: '⭐'; }
 .estrella-form input:focus-visible + span { outline: 3px solid var(--primario); }
 .chip-enlace { min-height: 36px; padding: 4px 12px; font-size: 0.9rem; }
+#nueva-etiqueta { text-transform: uppercase; } /* se ve como se guardará */
+#nueva-etiqueta::placeholder { text-transform: none; }

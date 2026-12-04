@@ -75,23 +75,23 @@ describe('Buscar y filtrar apuntes', () => {
 });
 
 describe('Etiquetas y ⭐', () => {
-  it('limpia las etiquetas: espacios, vacías, # y repetidas (sin mirar mayúsculas ni tildes)', () => {
-    expect(limpiarEtiquetas(['  ECOE ', 'ecoe', '', '#Nutrición', 'nutricion', 'Antibióticos   IV'])).toEqual(['ECOE', 'Nutrición', 'Antibióticos IV']);
-    expect(limpiarEtiquetas('ECOE, Nutrición ,,')).toEqual(['ECOE', 'Nutrición']);
+  it('limpia las etiquetas: MAYÚSCULAS, espacios, vacías, # y repetidas (sin mirar tildes)', () => {
+    expect(limpiarEtiquetas(['  ecoe ', 'ECOE', '', '#Nutrición', 'nutricion', 'Antibióticos   iv'])).toEqual(['ECOE', 'NUTRICIÓN', 'ANTIBIÓTICOS IV']);
+    expect(limpiarEtiquetas('ECOE, Nutrición ,,')).toEqual(['ECOE', 'NUTRICIÓN']);
     expect(limpiarEtiquetas(undefined)).toEqual([]);
     expect(limpiarEtiquetas(['x'.repeat(60)])[0]).toHaveLength(40);
     expect(limpiarEtiquetas(Array.from({ length: 30 }, (_, i) => `e${i}`))).toHaveLength(20);
   });
 
-  it('usa la forma ya existente de una etiqueta', () => {
-    expect(limpiarEtiquetas(['ecoe', 'nueva'], ['ECOE', 'Nutrición'])).toEqual(['ECOE', 'nueva']);
+  it('si solo cambian las tildes, usa la forma ya existente de una etiqueta', () => {
+    expect(limpiarEtiquetas(['nutricion', 'nueva'], ['ECOE', 'NUTRICIÓN'])).toEqual(['NUTRICIÓN', 'NUEVA']);
   });
 
   it('guarda etiquetas y ⭐; al editar sin indicar la ⭐ se conserva', async () => {
     const a1 = await crearApunte({ titulo: 'Uno', fecha: '2026-10-15', etiquetas: ['ECOE'] });
     expect(a1).toMatchObject({ etiquetas: ['ECOE'], repasar: false });
     const a2 = await crearApunte({ titulo: 'Dos', fecha: '2026-10-16', etiquetas: ['ecoe', 'Nutrición'], repasar: true });
-    expect(a2).toMatchObject({ etiquetas: ['ECOE', 'Nutrición'], repasar: true }); // «ecoe» se escribe como ya existía
+    expect(a2).toMatchObject({ etiquetas: ['ECOE', 'NUTRICIÓN'], repasar: true }); // en mayúsculas
 
     await marcarRepasar(a1.id, true);
     expect((await obtenerApunte(a1.id)).repasar).toBe(true);

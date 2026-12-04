@@ -9,10 +9,10 @@ export const MAX_ETIQUETAS = 20;
 export const MAX_LARGO_ETIQUETA = 40;
 
 /**
- * Limpia una lista de etiquetas (o un texto separado por comas): quita espacios de más,
- * vacías y repetidas (sin distinguir mayúsculas ni tildes: "ecoe" = "ECOE").
- * Si se pasan las etiquetas ya usadas en otros apuntes, se escribe como ya estaba
- * (así no aparecen "ECOE" y "ecoe" como dos etiquetas distintas).
+ * Limpia una lista de etiquetas (o un texto separado por comas): las pasa a MAYÚSCULAS y
+ * quita espacios de más, vacías y repetidas (sin distinguir tildes: "NUTRICION" = "NUTRICIÓN").
+ * Si se pasan las etiquetas ya usadas en otros apuntes y solo cambian las tildes,
+ * se escribe como ya estaba (así no salen "NUTRICION" y "NUTRICIÓN" como dos distintas).
  */
 export function limpiarEtiquetas(valor, existentes = []) {
   const lista = Array.isArray(valor) ? valor : String(valor ?? '').split(',');
@@ -20,7 +20,8 @@ export function limpiarEtiquetas(valor, existentes = []) {
   const vistas = new Set();
   const resultado = [];
   for (const bruta of lista) {
-    const e = String(bruta ?? '').replace(/\s+/g, ' ').trim().replace(/^#+/, '').slice(0, MAX_LARGO_ETIQUETA).trim();
+    // Siempre en MAYÚSCULAS (más uniforme: "ecoe" → "ECOE"); se conservan las tildes
+    const e = String(bruta ?? '').replace(/\s+/g, ' ').trim().replace(/^#+/, '').slice(0, MAX_LARGO_ETIQUETA).trim().toLocaleUpperCase('es-ES');
     const clave = normalizarBusqueda(e);
     if (!clave || vistas.has(clave)) continue;
     vistas.add(clave);
