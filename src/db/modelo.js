@@ -4,7 +4,7 @@
  * Versión del FORMATO de datos (no de la app). Si algún día cambia la forma
  * de guardar algo, se sube este número y el importador convierte lo antiguo.
  */
-export const FORMAT_VERSION = 4;
+export const FORMAT_VERSION = 5;
 
 /** Tipos de rotación. */
 export const TIPOS_ROTACION = { troncal: 'Troncal', rotacion: 'Rotación' };
@@ -29,6 +29,16 @@ export function apunteAFormato3(a) {
   if (typeof a.titulo !== 'string') a.titulo = '';
   if (!a.sesionId) a.sesionId = null;
   if (!a.rotacionId) a.rotacionId = null;
+  if (!Array.isArray(a.etiquetas)) a.etiquetas = [];
+  return a;
+}
+
+/**
+ * Lleva un apunte al formato 5 (modifica el objeto): gana repasar (la ⭐, false por defecto).
+ * Las etiquetas ya existían desde el formato 1 (lista de textos); se asegura que sea una lista.
+ */
+export function apunteAFormato5(a) {
+  if (typeof a.repasar !== 'boolean') a.repasar = false;
   if (!Array.isArray(a.etiquetas)) a.etiquetas = [];
   return a;
 }

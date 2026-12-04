@@ -35,7 +35,7 @@ describe('Migración de la base de datos v1 → v2', () => {
     // (desde la versión 4 las tareas ganan además sesión y prioridad)
     expect(await db.tareas.toArray()).toEqual([{ ...tarea, sesionId: null, prioridad: 'normal' }]);
     // (desde la versión 3 los apuntes ganan además título y sesión)
-    expect(await db.aprendizajes.toArray()).toEqual([{ ...apr, titulo: '', sesionId: null }]);
+    expect(await db.aprendizajes.toArray()).toEqual([{ ...apr, titulo: '', sesionId: null, repasar: false }]);
     // Tablas nuevas, vacías
     expect(await db.festivos.count()).toBe(0);
     expect(await db.eventos.count()).toBe(0);

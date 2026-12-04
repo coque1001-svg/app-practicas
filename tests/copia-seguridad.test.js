@@ -112,7 +112,7 @@ describe('Copia de seguridad', () => {
     // Rotación: todo igual + tipo y horarios por defecto
     expect(await db.rotaciones.toArray()).toEqual([{ ...original.datos.rotaciones[0], tipo: 'rotacion', horarios: [] }]);
     // Apuntes: todo igual + título vacío y sin sesión (formato 3)
-    expect(await db.aprendizajes.toArray()).toEqual([{ ...original.datos.aprendizajes[0], titulo: '', sesionId: null }]);
+    expect(await db.aprendizajes.toArray()).toEqual([{ ...original.datos.aprendizajes[0], titulo: '', sesionId: null, repasar: false }]);
     // El resto de módulos, idénticos
     // Tareas: todo igual + sin sesión y prioridad normal (formato 4)
     expect(await db.tareas.toArray()).toEqual(original.datos.tareas.map((t) => ({ ...t, sesionId: null, prioridad: 'normal' })));
@@ -130,7 +130,7 @@ describe('Copia de seguridad', () => {
 
     // Apuntes: todo igual + título vacío y sin sesión
     expect(await db.aprendizajes.toArray()).toEqual(
-      original.datos.aprendizajes.map((a) => ({ ...a, titulo: '', sesionId: null })),
+      original.datos.aprendizajes.map((a) => ({ ...a, titulo: '', sesionId: null, repasar: false })),
     );
     // El resto de módulos, idénticos
     expect(await db.tareas.toArray()).toEqual(original.datos.tareas.map((t) => ({ ...t, sesionId: null, prioridad: 'normal' })));
@@ -148,8 +148,26 @@ describe('Copia de seguridad', () => {
 
     // Tareas: todo igual + sin sesión y prioridad normal
     expect(await db.tareas.toArray()).toEqual(original.datos.tareas.map((t) => ({ ...t, sesionId: null, prioridad: 'normal' })));
+    // Apuntes: todo igual + sin ⭐ (formato 5)
+    expect(await db.aprendizajes.toArray()).toEqual(original.datos.aprendizajes.map((a) => ({ ...a, repasar: false })));
     // El resto de módulos, idénticos
-    for (const m of ['rotaciones', 'horas', 'aprendizajes', 'festivos', 'eventos']) {
+    for (const m of ['rotaciones', 'horas', 'festivos', 'eventos']) {
+      expect(await db.table(m).toArray()).toEqual(original.datos[m]);
+    }
+  });
+
+  it('importa una copia antigua (formato 4) sin perder nada', async () => {
+    const texto = readFileSync(new URL('./ejemplos/copia-formato-4.json', import.meta.url), 'utf8');
+    const original = JSON.parse(texto);
+    const copia = leerCopia(texto);
+    expect(copia.formatVersion).toBe(FORMAT_VERSION);
+    await importarCopia(copia);
+
+    // Apuntes: todo igual (también sus etiquetas) + sin ⭐
+    expect(await db.aprendizajes.toArray()).toEqual(original.datos.aprendizajes.map((a) => ({ ...a, repasar: false })));
+    expect((await db.aprendizajes.get('a1')).etiquetas).toEqual(['ECOE', 'Nutrición']);
+    // El resto de módulos, idénticos
+    for (const m of ['rotaciones', 'horas', 'tareas', 'festivos', 'eventos']) {
       expect(await db.table(m).toArray()).toEqual(original.datos[m]);
     }
   });

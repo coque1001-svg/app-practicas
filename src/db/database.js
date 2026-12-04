@@ -4,7 +4,7 @@
 // REGLA: nunca modificar una versión ya publicada. Para cambiar algo,
 // añadir una versión nueva con su migración (.upgrade) y su test.
 import Dexie from 'dexie';
-import { rotacionAFormato2, apunteAFormato3, tareaAFormato4 } from './modelo.js';
+import { rotacionAFormato2, apunteAFormato3, tareaAFormato4, apunteAFormato5 } from './modelo.js';
 
 export const db = new Dexie('mis-practicas');
 
@@ -64,5 +64,17 @@ db.version(4)
   .upgrade((tx) =>
     tx.table('tareas').toCollection().modify((t) => {
       tareaAFormato4(t);
+    }),
+  );
+
+// Versión 5: etiquetas y ⭐ en los apuntes.
+//   aprendizajes: + repasar (true/false, la ⭐). etiquetas (lista de textos) ya existía.
+// Sin índices nuevos: se filtra en memoria (son pocos apuntes).
+// Los apuntes que ya existían ganan repasar false; nada más cambia.
+db.version(5)
+  .stores({})
+  .upgrade((tx) =>
+    tx.table('aprendizajes').toCollection().modify((a) => {
+      apunteAFormato5(a);
     }),
   );

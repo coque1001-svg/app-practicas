@@ -30,12 +30,12 @@ describe('Migración de la base de datos v3 → v4', () => {
     // 2) Se abre con el código actual de la app → se ejecuta la migración
     const { db } = await import('../src/db/database.js');
     await db.open();
-    expect(db.verno).toBe(4);
+    expect(db.verno).toBeGreaterThanOrEqual(4);
 
     // 3) Nada se pierde ni cambia, salvo los campos nuevos de las tareas
     expect(await db.rotaciones.toArray()).toEqual([rot]);
     expect(await db.eventos.toArray()).toEqual([ses]);
-    expect(await db.aprendizajes.toArray()).toEqual([apu]);
+    expect(await db.aprendizajes.toArray()).toEqual([{ ...apu, repasar: false }]); // v5: + ⭐
     expect(await db.tareas.orderBy('id').toArray()).toEqual([
       { ...t1, sesionId: null, prioridad: 'normal' },
       { ...t2, sesionId: null, prioridad: 'normal' },

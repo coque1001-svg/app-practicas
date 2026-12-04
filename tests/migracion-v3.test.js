@@ -36,8 +36,8 @@ describe('Migración de la base de datos v2 → v3', () => {
     expect(await db.festivos.toArray()).toEqual([fes]);
     expect(await db.eventos.toArray()).toEqual([ses]);
     expect(await db.aprendizajes.orderBy('id').toArray()).toEqual([
-      { ...apr1, titulo: '', sesionId: null },
-      { ...apr2, titulo: '', sesionId: null },
+      { ...apr1, titulo: '', sesionId: null, repasar: false },
+      { ...apr2, titulo: '', sesionId: null, repasar: false },
     ]);
     // El índice nuevo funciona
     expect(await db.aprendizajes.where('sesionId').equals('e1').count()).toBe(0);
