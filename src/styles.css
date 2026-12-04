@@ -79,7 +79,7 @@ main {
   bottom: 0;
   z-index: 10;
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   height: calc(var(--alto-barra) + env(safe-area-inset-bottom));
   padding-bottom: env(safe-area-inset-bottom);
   background: var(--superficie);
@@ -698,3 +698,15 @@ main > .fab:first-child + h2.seccion { margin-top: 4px; }
 @media (prefers-color-scheme: dark) {
   .cabecera { background: #115e59; color: #f0fdfa; }
 }
+
+/* Ajustes: apartados plegables */
+.plegable { padding: 0 16px; }
+.plegable > summary { list-style: none; cursor: pointer; padding: 16px; margin: 0 -16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.plegable > summary::-webkit-details-marker { display: none; }
+.plegable > summary h2 { margin: 0; display: flex; align-items: center; gap: 10px; font-size: 1.05rem; }
+.plegable > summary h2 .ico { color: var(--primario); width: 1.3em; height: 1.3em; }
+.plegable > summary::after { content: '›'; font-size: 1.6rem; line-height: 1; color: var(--texto-suave); transition: transform 0.2s; }
+.plegable[open] > summary::after { transform: rotate(90deg); }
+.plegable > :last-child { margin-bottom: 16px; }
+.acerca-de { background: none; border-style: dashed; }
+.acerca-de .nota-pacientes { margin-top: 10px; }

@@ -1,5 +1,5 @@
 // Pantalla de Ajustes: privacidad, copia de seguridad, espacio, protección de datos e instalación.
-import { cabecera, esc, toast, AVISO_PACIENTES } from '../ui/comun.js';
+import { cabecera, esc, toast, notaPacientes } from '../ui/comun.js';
 import { icono } from '../ui/iconos.js';
 import { MODULOS, NOMBRES_MODULOS } from '../db/modelo.js';
 import { db } from '../db/database.js';
@@ -38,11 +38,8 @@ export async function vistaAjustes(contenedor) {
   contenedor.innerHTML = `
     ${cabecera('Ajustes', { atras: '#/inicio' })}
     <main>
-      <div class="aviso" role="note"><strong>⚠️ Privacidad.</strong> ${AVISO_PACIENTES}
-        Esta app guarda tus datos solo en este móvil; no se envían a ningún sitio.</div>
-
-      <section class="tarjeta">
-        <h2>Copia de seguridad</h2>
+      <details class="tarjeta plegable" open>
+        <summary><h2>${icono('copia')} Copia de seguridad</h2></summary>
         <p class="ayuda">Guarda un archivo con tus datos (por ejemplo en Drive o enviándotelo por correo). Hazlo a menudo: si borras la app o cambias de móvil, es la única forma de recuperarlos.</p>
         <form id="form-exportar">
           ${casillas}
@@ -52,31 +49,35 @@ export async function vistaAjustes(contenedor) {
         <button class="btn" id="btn-importar" type="button">Importar copia…</button>
         <input type="file" id="archivo" accept=".json,application/json" hidden>
         <p class="ayuda">Al importar se sustituyen los datos de los módulos incluidos en el archivo. Se pide confirmación antes.</p>
-      </section>
+      </details>
 
-      <section class="tarjeta">
-        <h2>Exportar para Claude</h2>
+      <details class="tarjeta plegable">
+        <summary><h2>${icono('claude')} Exportar para Claude</h2></summary>
         <p class="ayuda">Un texto ordenado con tus rotaciones, sesiones y apuntes para pegarlo en un chat con Claude
           junto con la guía de prácticas. No sirve como copia de seguridad.</p>
-        <a class="btn btn-primario" href="#/exportar-claude">${icono('claude')} Exportar para Claude</a>
-      </section>
+        <a class="btn btn-primario" href="#/exportar-claude">Exportar para Claude</a>
+      </details>
 
-      <section class="tarjeta">
-        <h2>Espacio y protección de datos</h2>
+      <details class="tarjeta plegable">
+        <summary><h2>${icono('escudo')} Espacio y protección de datos</h2></summary>
         <div id="espacio"><p class="ayuda">Calculando…</p></div>
         <div id="persistencia"></div>
-      </section>
+      </details>
 
-      <section class="tarjeta" id="instalar"></section>
+      <details class="tarjeta plegable">
+        <summary><h2>${icono('inicio')} Instalación</h2></summary>
+        <div id="instalar"></div>
+      </details>
 
-      <section class="tarjeta">
-        <h2>Acerca de</h2>
-        <p class="ayuda">Mis Prácticas · versión ${esc(__APP_VERSION__)}<br>Sin cuentas, sin anuncios, sin analíticas.</p>
-      </section>
-
-      <section class="tarjeta">
-        <h2>Novedades</h2>
+      <details class="tarjeta plegable">
+        <summary><h2>${icono('rayo')} Novedades</h2></summary>
         ${htmlNovedades()}
+      </details>
+
+      <section class="tarjeta acerca-de">
+        <p class="ayuda">Mis Prácticas · versión ${esc(__APP_VERSION__)}<br>Sin cuentas, sin anuncios, sin analíticas.
+          Tus datos se guardan solo en este móvil; no se envían a ningún sitio.</p>
+        ${notaPacientes()}
       </section>
     </main>`;
 
@@ -185,7 +186,7 @@ async function mostrarPersistencia(caja) {
 
 function mostrarGuiaInstalacion(caja) {
   if (estaInstalada()) {
-    caja.innerHTML = '<h2>Instalación</h2><p>✔ La app está instalada en tu pantalla de inicio.</p>';
+    caja.innerHTML = '<p>✔ La app está instalada en tu pantalla de inicio.</p>';
     return;
   }
   const ios = `
@@ -209,7 +210,6 @@ function mostrarGuiaInstalacion(caja) {
       </ol>
     </details>`;
   caja.innerHTML = `
-    <h2>Añadir a pantalla de inicio</h2>
     <p class="ayuda">Instálala para abrirla como una app, usarla sin conexión y proteger mejor tus datos.</p>
     ${puedeInstalarDirecto() ? '<button class="btn btn-primario" id="btn-instalar" type="button">Instalar ahora</button>' : ''}
     ${esIOS() ? ios + android : android + ios}`;
