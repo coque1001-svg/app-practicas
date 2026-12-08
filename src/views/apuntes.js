@@ -13,6 +13,7 @@ import { hoyISO } from '../export/compartir.js';
 import { ir } from '../router.js';
 import { exportarApuntesElegidos } from './exportar-claude.js';
 import { tomarCompartido } from '../ui/compartido.js';
+import { botonCompartir, activarCompartir } from '../ui/compartir-elemento.js';
 import { listarRotaciones } from '../db/rotaciones.js';
 import { listarSesiones } from '../db/sesiones.js';
 import {
@@ -195,7 +196,7 @@ async function lista(contenedor) {
       ${chipsFiltro}
       <p class="ayuda" id="cuenta"></p>
       <div id="resultados"></div>
-      <button class="btn" id="exportar" type="button">${icono('claude')} Exportar estos apuntes para Claude</button>
+      <button class="btn" id="exportar" type="button">${icono('compartir')} Compartir o exportar estos apuntes</button>
     </main>`;
 
   const campoBuscar = contenedor.querySelector('#buscar');
@@ -278,11 +279,13 @@ async function ficha(contenedor, a) {
         </dl>
       </div>
       <div class="tarjeta texto-apunte">${a.texto ? esc(a.texto) : '<span class="ayuda">Sin texto</span>'}</div>
+      ${botonCompartir('Compartir apunte')}
       <button class="btn btn-peligro boton-final" id="borrar" type="button">Borrar apunte</button>
     </main>`;
 
   const main = contenedor.querySelector('main');
   activarEstrellas(main);
+  activarCompartir(main, 'apunte', a);
   // Tocar una etiqueta abre la lista con los apuntes que la llevan
   main.addEventListener('click', (e) => {
     const chip = e.target.closest('[data-ver-etiqueta]');

@@ -748,3 +748,9 @@ main > .fab:first-child + h2.seccion { margin-top: 4px; }
 .pastilla-copia .ico, .pastilla-recuperar .ico { color: var(--primario); }
 .pastilla-proteger { border-color: var(--aviso-borde); }
 .pastilla-proteger .ico { color: var(--aviso-borde); }
+
+/* Compartir (0.11.0): botón al final de las fichas, con el aviso de pacientes encima */
+.zona-compartir { margin-top: 28px; }
+.nota-pacientes + .btn-compartir { margin-top: 10px; }
+.btn-compartir { border-color: var(--primario); color: var(--primario); font-weight: 600; }
+.zona-compartir + .ayuda { margin-top: -2px; }

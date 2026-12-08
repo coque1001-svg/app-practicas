@@ -27,14 +27,15 @@ function apunteParaCompartir(a) {
 /**
  * Crea el texto del archivo compartido: Markdown legible + bloque de datos para la app.
  *   datos: { rotaciones, sesiones, apuntes } (registros tal como están en la base de datos)
+ *   texto: Markdown ya hecho (p. ej. el de «Exportar para Claude» con sus opciones); si no, se genera
  */
-export function crearArchivoCompartido({ rotaciones = [], sesiones = [], apuntes = [] }, { descripcion = '', fecha = new Date() } = {}) {
+export function crearArchivoCompartido({ rotaciones = [], sesiones = [], apuntes = [] }, { descripcion = '', fecha = new Date(), texto: textoHecho = '' } = {}) {
   const limpio = {
     rotaciones: rotaciones.map(rotacionParaCompartir),
     eventos: sesiones.map((s) => ({ ...s })),
     aprendizajes: apuntes.map(apunteParaCompartir),
   };
-  const texto = generarMarkdown(
+  const texto = textoHecho || generarMarkdown(
     { rotaciones: limpio.rotaciones, sesiones: limpio.eventos, apuntes: limpio.aprendizajes },
     { descripcion, fecha },
   );

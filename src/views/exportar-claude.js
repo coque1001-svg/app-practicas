@@ -10,6 +10,7 @@ import { listarApuntes } from '../db/apuntes.js';
 import { listarTareas } from '../db/tareas.js';
 import { generarMarkdown, seleccionar } from '../export/para-claude.js';
 import { compartirArchivo, hoyISO } from '../export/compartir.js';
+import { crearArchivoCompartido } from '../export/compartir-elementos.js';
 
 // Apuntes elegidos desde la pestaña Apuntes (se pierden al recargar: entonces se exporta todo)
 let encargo = null;
@@ -36,6 +37,8 @@ export async function vistaExportarClaude(contenedor, partes) {
     <main>
       <p class="ayuda">Crea un texto ordenado (rotación → sesiones → apuntes) para pegarlo en un chat con Claude
         junto con la guía de prácticas, y que te ayude a encajar cada cosa en su apartado.</p>
+      <p class="ayuda">El archivo .md también sirve para pasar tus apuntes a otra persona: lo importa en su app
+        desde <strong>Apuntes → Importar compartido</strong>.</p>
       <form id="opciones">
         ${
           modoApuntes
@@ -65,6 +68,7 @@ export async function vistaExportarClaude(contenedor, partes) {
   const form = contenedor.querySelector('#opciones');
   const cajaTexto = contenedor.querySelector('#texto');
   let markdown = '';
+  let datosArchivo = null; // lo que viaja en el bloque de datos del .md (sin tareas)
 
   const generar = () => {
     const marcado = (n) => form.querySelector(`[name=${n}]`)?.checked ?? false;
@@ -79,6 +83,7 @@ export async function vistaExportarClaude(contenedor, partes) {
       if (!marcado('tareas')) datos.tareas = []; // por defecto, sin tareas
       if (rotacionIds.length < rotaciones.length) descripcion = `rotaciones elegidas: ${datos.rotaciones.map((r) => r.nombre).join(', ') || 'ninguna'}`;
     }
+    datosArchivo = recortar(datos, modoApuntes);
     markdown = generarMarkdown(datos, {
       incluirTutor: marcado('tutor'),
       soloConApuntes: modoApuntes || marcado('soloConApuntes'),
@@ -97,10 +102,23 @@ export async function vistaExportarClaude(contenedor, partes) {
   });
 
   contenedor.querySelector('#compartir').addEventListener('click', async () => {
-    const resultado = await compartirArchivo(`mis-practicas-para-claude-${hoyISO()}.md`, markdown, 'text/plain');
+    const archivo = crearArchivoCompartido(datosArchivo, { texto: markdown, descripcion: modoApuntes ? 'apuntes elegidos' : 'exportación para Claude' });
+    const resultado = await compartirArchivo(`mis-practicas-${hoyISO()}.md`, archivo, 'text/plain');
     if (resultado === 'descargado') toast('Archivo descargado');
     if (resultado === 'compartido') toast('Archivo listo');
   });
+}
+
+/**
+ * Rotaciones, sesiones y apuntes que van en los datos del archivo (las tareas no viajan).
+ * Con apuntes elegidos, solo las sesiones y rotaciones a las que pertenecen.
+ */
+function recortar({ rotaciones, sesiones, apuntes }, soloLosDeLosApuntes) {
+  if (!soloLosDeLosApuntes) return { rotaciones, sesiones, apuntes };
+  const idsSes = new Set(apuntes.map((a) => a.sesionId).filter(Boolean));
+  const ses = sesiones.filter((s) => idsSes.has(s.id));
+  const idsRot = new Set([...apuntes.map((a) => a.rotacionId), ...ses.map((s) => s.rotacionId)].filter(Boolean));
+  return { rotaciones: rotaciones.filter((r) => idsRot.has(r.id)), sesiones: ses, apuntes };
 }
 
 /** Copia al portapapeles; si el navegador no deja, prueba seleccionando el texto. */

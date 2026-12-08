@@ -16,6 +16,7 @@ import { coloresRotaciones, claseColorRotacion, NUM_COLORES } from '../db/calend
 import { elegirDia } from './inicio.js';
 import { listaApuntesHTML, activarEstrellas } from './apuntes.js';
 import { tareasDe } from '../db/tareas.js';
+import { botonCompartir, activarCompartir } from '../ui/compartir-elemento.js';
 import { seccionTareasHTML, activarCasillas } from './tareas.js';
 import {
   obtenerSesion, crearSesion, editarSesion, borrarSesion, validarSesion, contarApuntesDeSesion, contarTareasDeSesion,
@@ -176,11 +177,14 @@ async function ficha(contenedor, s) {
       ${listaApuntesHTML(apuntes, { vacio: 'Todavía no hay apuntes de esta sesión.' })}
 
       ${seccionTareasHTML(tareas, { titulo: 'Tareas', nuevaHref: `#/tareas/nueva/sesion/${encodeURIComponent(s.id)}` })}
+
+      <div class="zona-compartir">${botonCompartir(apuntes.length ? 'Compartir sesión y apuntes' : 'Compartir sesión')}</div>
     </main>`;
 
   // Al marcar una tarea, se vuelve a pintar la ficha (pasa a Hechas o vuelve a Pendientes)
   activarCasillas(contenedor.querySelector('.bloque-tareas'), () => setTimeout(() => ficha(contenedor, s), 350));
   activarEstrellas(contenedor.querySelector('main')); // ⭐ de los apuntes
+  activarCompartir(contenedor.querySelector('main'), 'sesion', s);
 }
 
 async function formulario(contenedor, s, fechaInicial = '') {

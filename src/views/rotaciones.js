@@ -10,6 +10,7 @@ import { listarSesiones } from '../db/sesiones.js';
 import { listaApuntesHTML, activarEstrellas } from './apuntes.js';
 import { tareasDe } from '../db/tareas.js';
 import { seccionTareasHTML, activarCasillas } from './tareas.js';
+import { botonCompartir, activarCompartir } from '../ui/compartir-elemento.js';
 import {
   listarRotaciones,
   obtenerRotacion,
@@ -131,12 +132,15 @@ async function detalle(contenedor, r) {
 
       ${seccionTareasHTML(tareas, { titulo: 'Tareas', nuevaHref: `#/tareas/nueva/rotacion/${encodeURIComponent(r.id)}` })}
 
+      <div class="zona-compartir">${botonCompartir('Compartir rotación')}</div>
+      <p class="ayuda">Incluye sus sesiones y apuntes; no el tutor/a ni tus notas.</p>
       <button class="btn btn-peligro boton-final" id="borrar" type="button">Borrar rotación</button>
     </main>`;
 
   // Al marcar una tarea, se vuelve a pintar la ficha (pasa a Hechas o vuelve a Pendientes)
   activarCasillas(contenedor.querySelector('.bloque-tareas'), () => setTimeout(() => detalle(contenedor, r), 350));
   activarEstrellas(contenedor.querySelector('main')); // ⭐ de los apuntes
+  activarCompartir(contenedor.querySelector('main'), 'rotacion', r);
 
   contenedor.querySelector('#borrar').addEventListener('click', async () => {
     const rel = await contarRelacionados(r.id);
