@@ -30,7 +30,7 @@ export async function exportarJSON(modulos = MODULOS) {
  * Convierte copias de versiones antiguas al formato actual, paso a paso
  * (1 → 2 → 3…). Cada paso debe tener su test con un archivo de ejemplo.
  */
-function migrar(copia) {
+export function migrar(copia) {
   if (copia.formatVersion === 1) {
     // 1 → 2: las rotaciones ganan tipo y horarios
     const rotaciones = copia.datos?.rotaciones;
@@ -75,6 +75,9 @@ export function leerCopia(texto) {
   try {
     copia = JSON.parse(texto);
   } catch {
+    if (String(texto).includes('<!-- mis-practicas:datos')) {
+      throw new Error('Este archivo es un archivo compartido (apuntes, sesiones o rotaciones), no una copia de seguridad. Impórtalo desde la pestaña Apuntes → Importar compartido.');
+    }
     throw new Error('El archivo no es una copia válida (no es JSON).');
   }
   if (!copia || typeof copia !== 'object' || copia.app !== ID_APP) {
