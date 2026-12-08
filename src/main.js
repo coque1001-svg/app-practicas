@@ -15,6 +15,7 @@ import { vistaFestivos } from './views/festivos.js';
 import { vistaInicio } from './views/inicio.js';
 import { vistaSesiones } from './views/sesiones.js';
 import { protegerAlAbrir } from './ui/proteger-datos.js';
+import { vistaImportarCompartido } from './views/importar-compartido.js';
 import { vistaExportarClaude } from './views/exportar-claude.js';
 
 const app = document.querySelector('#app');
@@ -31,6 +32,7 @@ const rutas = {
   festivos: vistaFestivos,
   sesiones: vistaSesiones,
   'exportar-claude': vistaExportarClaude,
+  importar: vistaImportarCompartido,
 };
 
 recogerCompartido(); // si se abrió desde «Compartir» (Android), va a un apunte nuevo con ese texto

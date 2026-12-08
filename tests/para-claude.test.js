@@ -71,7 +71,7 @@ describe('Exportar para Claude', () => {
     expect(md).not.toContain('Rotación B');
     expect(md).not.toContain('Sesión general');
     expect(md).toContain('#### Apunte: Osmolaridad');
-    expect(md).toContain('Resumen: 1 rotaciones · 1 sesiones de formación · 1 apuntes.');
+    expect(md).toContain('Resumen: 1 rotación · 1 sesión de formación · 1 apunte.');
   });
 
   it('seleccionar: solo las rotaciones elegidas, con o sin lo general', () => {

@@ -754,3 +754,14 @@ main > .fab:first-child + h2.seccion { margin-top: 4px; }
 .nota-pacientes + .btn-compartir { margin-top: 10px; }
 .btn-compartir { border-color: var(--primario); color: var(--primario); font-weight: 600; }
 .zona-compartir + .ayuda { margin-top: -2px; }
+/* Importar compartido: dónde va cada cosa */
+.destino { background: var(--superficie); border: 1px solid var(--borde); border-radius: var(--radio); padding: 12px 14px; margin-bottom: 10px; }
+.destino label { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0 0 8px; }
+.destino label .ayuda { flex-basis: 100%; margin: 0; }
+.destino select { margin: 0; }
+.apuntes-importar { list-style: none; margin: 0 0 10px; padding: 0; }
+.apuntes-importar li { display: flex; align-items: center; gap: 8px; padding: 8px 2px; border-bottom: 1px solid var(--borde); }
+.apuntes-importar li.ya-lo-tienes { color: var(--texto-suave); }
+.apuntes-importar small { color: var(--texto-suave); }
+.resumen-importar p { margin: 0; }
+.resumen-importar p + p { margin-top: 4px; }

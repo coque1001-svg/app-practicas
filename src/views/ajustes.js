@@ -52,10 +52,13 @@ export async function vistaAjustes(contenedor) {
       </details>
 
       <details class="tarjeta plegable">
-        <summary><h2>${icono('claude')} Exportar para Claude</h2></summary>
+        <summary><h2>${icono('compartir')} Compartir y exportar para Claude</h2></summary>
         <p class="ayuda">Un texto ordenado con tus rotaciones, sesiones y apuntes para pegarlo en un chat con Claude
-          junto con la guía de prácticas. No sirve como copia de seguridad.</p>
+          junto con la guía de prácticas. El archivo .md también lo puede importar otra persona en su app.
+          No sirve como copia de seguridad.</p>
         <a class="btn btn-primario" href="#/exportar-claude">Exportar para Claude</a>
+        <a class="btn" href="#/importar">${icono('importar')} Importar compartido…</a>
+        <p class="ayuda">Para compartir algo suelto, usa el botón <strong>Compartir</strong> de la ficha de un apunte, una sesión o una rotación.</p>
       </details>
 
       <details class="tarjeta plegable">

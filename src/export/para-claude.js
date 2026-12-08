@@ -17,6 +17,7 @@ function textoSeguro(t) {
     .map((linea) => linea.replace(/^(\s*)#/, '$1\\#'))
     .join('\n');
 }
+const cuenta = (n, una, varias) => `${n} ${n === 1 ? una : varias}`;
 const enLinea = (t) => String(t ?? '').replace(/\s+/g, ' ').trim();
 
 function horasDe(s) {
@@ -187,7 +188,7 @@ export function generarMarkdown(
     ...(apuntes.some((a) => a.repasar) ? ['> ⭐ junto al título = apunte marcado como importante para repasar.'] : []),
     ...(descripcion ? [`> Contenido: ${enLinea(descripcion)}.`] : []),
     '',
-    `Resumen: ${nRot} rotaciones · ${nSesiones} sesiones de formación · ${apuntes.length} apuntes${pendientes.length ? ` · ${pendientes.length} ${pendientes.length === 1 ? 'tarea pendiente' : 'tareas pendientes'}` : ''}.`,
+    `Resumen: ${cuenta(nRot, 'rotación', 'rotaciones')} · ${cuenta(nSesiones, 'sesión de formación', 'sesiones de formación')} · ${cuenta(apuntes.length, 'apunte', 'apuntes')}${pendientes.length ? ` · ${pendientes.length} ${pendientes.length === 1 ? 'tarea pendiente' : 'tareas pendientes'}` : ''}.`,
     '',
   ].join('\n');
 

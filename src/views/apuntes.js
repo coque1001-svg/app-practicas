@@ -146,6 +146,7 @@ async function lista(contenedor) {
       <main>
         ${botonFlotante('#/apuntes/nuevo', 'Nuevo apunte', 'apuntes')}
         <div class="vacio"><div class="grande i-apunte">${icono('apunte')}</div><p>Aún no tienes apuntes.<br>Guarda aquí lo que aprendes en cada sesión y rotación.</p></div>
+        <a class="btn" href="#/importar">${icono('importar')} Importar compartido…</a>
       </main>`;
     return;
   }
@@ -197,6 +198,7 @@ async function lista(contenedor) {
       <p class="ayuda" id="cuenta"></p>
       <div id="resultados"></div>
       <button class="btn" id="exportar" type="button">${icono('compartir')} Compartir o exportar estos apuntes</button>
+      <a class="btn" href="#/importar">${icono('importar')} Importar compartido…</a>
     </main>`;
 
   const campoBuscar = contenedor.querySelector('#buscar');
