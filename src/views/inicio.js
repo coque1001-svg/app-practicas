@@ -5,16 +5,34 @@ import { listarRotaciones } from '../db/rotaciones.js';
 import { listarFestivos } from '../db/festivos.js';
 import { listarSesiones } from '../db/sesiones.js';
 import { semanasDelMes, agendaDelDia, coloresRotaciones } from '../db/calendario.js';
-import { recordatorioCopia, ultimaCopia, hayDatos } from '../export/recordatorio.js';
+import { recordatorioCopia, ultimaCopia, hayDatos, cambiosDesde } from '../export/recordatorio.js';
+import { estadoProteccion, avisarProteccion, protegerAhora, hacerCopiaCompleta, recuperarCopia } from '../ui/proteger-datos.js';
 import { listarTareas, avisoTarea, ordenarPendientes } from '../db/tareas.js';
 import { listaTareasHTML, activarCasillas } from './tareas.js';
 import { icono } from '../ui/iconos.js';
 
-/** Aviso discreto en el Inicio si toca hacer copia de seguridad. */
+/** Aviso-botón del Inicio: un toque hace la acción (texto corto a la izquierda, acción a la derecha). */
+function pastillaAccion(clase, accion, ico, texto, boton, detalle = texto) {
+  return `<button type="button" class="pastilla pastilla-accion ${clase}" data-accion="${accion}" aria-label="${texto}. ${detalle}. ${boton}">${icono(ico)}<span>${texto}</span><span class="accion">${boton}</span></button>`;
+}
+
+/** Copia de seguridad: solo cuando hay cambios sin copiar (ver recordatorioCopia). */
 function avisoCopia(recordatorio) {
   if (!recordatorio) return '';
-  const cuando = recordatorio.dias === null ? 'Haz tu primera copia' : `Última copia: hace ${recordatorio.dias} días`;
-  return `<a class="pastilla pastilla-copia" href="#/ajustes" aria-label="Copia de seguridad. ${cuando}">${icono('copia')}<span>${cuando}</span><span class="flecha" aria-hidden="true">›</span></a>`;
+  const { dias, cambios } = recordatorio;
+  const texto = dias === null ? 'Sin copia de seguridad' : `${cambios} ${cambios === 1 ? 'cambio' : 'cambios'} sin copia`;
+  const detalle = dias === null ? 'Aún no has hecho ninguna copia' : `Última copia hace ${dias} ${dias === 1 ? 'día' : 'días'}`;
+  return pastillaAccion('pastilla-copia', 'copia', 'copia', texto, 'Hacer copia', detalle);
+}
+
+/** Protección: si el navegador aún puede borrar los datos para liberar espacio. */
+function avisoProteccion(mostrar) {
+  return mostrar ? pastillaAccion('pastilla-proteger', 'proteger', 'escudo', 'Datos sin proteger', 'Proteger', 'El navegador podría borrarlos si le falta espacio') : '';
+}
+
+/** App vacía: por si se han perdido los datos o es un móvil nuevo. */
+function avisoRecuperar(mostrar) {
+  return mostrar ? pastillaAccion('pastilla-recuperar', 'recuperar', 'importar', '¿Tenías datos? Recupéralos', 'Importar copia', 'Importa tu copia de seguridad') : '';
 }
 
 /** Aviso en el Inicio con las tareas que necesitan atención (según su prioridad y fecha límite). */
@@ -81,7 +99,10 @@ export async function vistaInicio(contenedor) {
     if (!tareasPorDia.has(t.fechaLimite)) tareasPorDia.set(t.fechaLimite, []);
     tareasPorDia.get(t.fechaLimite).push(t);
   }
-  const recordatorio = recordatorioCopia(ultimaCopia(), new Date(), conDatos);
+  const ultima = ultimaCopia();
+  const [cambios, proteccion] = await Promise.all([conDatos ? cambiosDesde(ultima) : 0, estadoProteccion()]);
+  const recordatorio = recordatorioCopia(ultima, new Date(), { hayDatos: conDatos, cambios });
+  const pedirProteccion = conDatos && proteccion === 'sin-proteger' && avisarProteccion();
   const colores = coloresRotaciones(rotaciones, NUM_COLORES);
   const claseColor = (r) => (r.tipo === 'troncal' ? 'troncal' : `c${colores.get(r.id) ?? 0}`);
   // Una franja por fila (troncal / rotaciones). Si ese día coinciden varias rotaciones
@@ -124,7 +145,7 @@ export async function vistaInicio(contenedor) {
     contenedor.innerHTML = `
       ${cabecera('Inicio', { derecha: BOTON_AJUSTES })}
       <main>
-        ${avisosInicio(avisoTareas(tareas, hoy), avisoCopia(recordatorio))}
+        ${avisosInicio(avisoTareas(tareas, hoy), avisoProteccion(pedirProteccion), avisoCopia(recordatorio), avisoRecuperar(!conDatos))}
         <section class="calendario">
           <div class="cal-nav">
             <button type="button" class="btn-icono" data-mover="-1" aria-label="Mes anterior">‹</button>
@@ -143,7 +164,18 @@ export async function vistaInicio(contenedor) {
     activarCasillas(contenedor.querySelector('.panel-dia'), () => setTimeout(() => vistaInicio(contenedor), 350));
   }
 
-  contenedor.onclick = (e) => {
+  contenedor.onclick = async (e) => {
+    // Avisos-botón: un toque y hecho; después se vuelve a pintar el Inicio (el aviso desaparece)
+    const accion = e.target.closest('[data-accion]');
+    if (accion) {
+      accion.disabled = true;
+      const repintar = () => vistaInicio(contenedor);
+      if (accion.dataset.accion === 'copia') await hacerCopiaCompleta();
+      if (accion.dataset.accion === 'proteger') await protegerAhora();
+      if (accion.dataset.accion === 'recuperar') return recuperarCopia(repintar);
+      repintar();
+      return;
+    }
     const dia = e.target.closest('[data-fecha]');
     if (dia) {
       estado.seleccion = dia.dataset.fecha;

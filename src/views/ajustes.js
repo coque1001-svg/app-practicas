@@ -3,7 +3,8 @@ import { cabecera, esc, toast, notaPacientes } from '../ui/comun.js';
 import { icono } from '../ui/iconos.js';
 import { MODULOS, NOMBRES_MODULOS } from '../db/modelo.js';
 import { db } from '../db/database.js';
-import { exportarJSON, leerCopia, importarCopia, resumenCopia } from '../export/backup.js';
+import { exportarJSON } from '../export/backup.js';
+import { recuperarCopia } from '../ui/proteger-datos.js';
 import { compartirArchivo, hoyISO } from '../export/compartir.js';
 import { estaInstalada, esIOS, puedeInstalarDirecto, instalarDirecto } from '../ui/instalacion.js';
 import { leerNovedades } from '../novedades.js';
@@ -47,7 +48,6 @@ export async function vistaAjustes(contenedor) {
           <p class="ayuda">${textoUltimaCopia()}</p>
         </form>
         <button class="btn" id="btn-importar" type="button">Importar copia…</button>
-        <input type="file" id="archivo" accept=".json,application/json" hidden>
         <p class="ayuda">Al importar se sustituyen los datos de los módulos incluidos en el archivo. Se pide confirmación antes.</p>
       </details>
 
@@ -109,30 +109,7 @@ function prepararExportar(contenedor) {
 }
 
 function prepararImportar(contenedor) {
-  const input = contenedor.querySelector('#archivo');
-  contenedor.querySelector('#btn-importar').addEventListener('click', () => input.click());
-  input.addEventListener('change', async () => {
-    const archivo = input.files?.[0];
-    input.value = ''; // permite volver a elegir el mismo archivo
-    if (!archivo) return;
-    try {
-      const copia = leerCopia(await archivo.text());
-      const resumen = resumenCopia(copia);
-      const lineas = Object.entries(resumen)
-        .map(([m, n]) => `• ${NOMBRES_MODULOS[m]}: ${n} registro(s)`)
-        .join('\n');
-      const fecha = copia.exportedAt ? new Date(copia.exportedAt).toLocaleString('es-ES') : 'desconocida';
-      const ok = confirm(
-        `Copia del ${fecha}.\n\n${lineas}\n\n⚠️ Se SUSTITUIRÁN tus datos actuales de estos módulos. Lo que tengas ahora en ellos se perderá.\n\n¿Continuar?`,
-      );
-      if (!ok) return;
-      await importarCopia(copia);
-      toast('Copia importada');
-      vistaAjustes(contenedor); // refresca el espacio usado
-    } catch (error) {
-      alert(error.message || 'No se ha podido importar el archivo.');
-    }
-  });
+  contenedor.querySelector('#btn-importar').addEventListener('click', () => recuperarCopia(() => vistaAjustes(contenedor)));
 }
 
 function formatoBytes(n) {

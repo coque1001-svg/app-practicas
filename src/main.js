@@ -14,6 +14,7 @@ import { vistaAjustes } from './views/ajustes.js';
 import { vistaFestivos } from './views/festivos.js';
 import { vistaInicio } from './views/inicio.js';
 import { vistaSesiones } from './views/sesiones.js';
+import { protegerAlAbrir } from './ui/proteger-datos.js';
 import { vistaExportarClaude } from './views/exportar-claude.js';
 
 const app = document.querySelector('#app');
@@ -46,6 +47,9 @@ iniciarRouter(contenido, rutas, (modulo) => {
   marcarActivo(barra, modulo);
   actualizarContadorTareas();
 });
+
+// Pide al navegador que no borre los datos (en silencio; si no lo concede, el Inicio ofrece un botón)
+protegerAlAbrir();
 
 // Service worker: la app funciona sin conexión tras la primera carga, y avisa cuando hay versión nueva
 iniciarActualizaciones();
