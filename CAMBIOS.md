@@ -4,6 +4,11 @@ La app muestra en ⚙️ Ajustes las novedades de las últimas versiones, leída
 Formato: un título `## versión — fecha` por versión (la más nueva arriba) y una línea `- ` por cambio, en lenguaje sencillo.
 La versión de arriba debe coincidir con la de `package.json` (lo comprueba un test).
 
+## 0.10.2 — 2026-12-09
+- Tus datos, más seguros: la app pide sola al móvil que no los borre para liberar espacio. Si no lo consigue, en Inicio sale «Datos sin proteger» con un botón «Proteger».
+- Copia de seguridad en un toque: cuando tienes cambios sin copiar (a los 5 días o tras 10 cambios), en Inicio sale «Hacer copia» y con pulsarlo ya está. Guarda el archivo en Drive o envíatelo.
+- Si la app aparece vacía, en Inicio sale «¿Tenías datos? Recupéralos» para importar tu copia directamente.
+
 ## 0.10.1 — 2026-12-04
 - Se elimina Horas por completo: ya no aparece en ningún sitio ni en las copias de seguridad. Tus rotaciones, sesiones, apuntes y tareas no cambian.
 
@@ -14,7 +19,7 @@ La versión de arriba debe coincidir con la de `package.json` (lo comprueba un t
 
 ## 0.9.0 — 2026-12-04
 - Diseño nuevo con los colores del icono: cada parte de la app tiene su color (rotaciones azul, sesiones rosa, tareas naranja, apuntes morado) e iconos que se ven igual en todos los móviles.
-- Icono nuevo de la app. Si en tu móvil no cambia, quita la app de la pantalla de inicio y vuelve a añadirla (tus datos se conservan).
+- Icono nuevo de la app. En Android puede tardar unos días en cambiar: no quites la app para forzarlo (en iPhone, quitarla borra sus datos).
 - Inicio más compacto: los avisos ocupan una línea y el calendario se ve nada más abrir. Los fines de semana y festivos se ven con el número apagado.
 - Botón redondo «+» abajo a la derecha para crear rotaciones, tareas y apuntes; en las fichas, «+ Añadir» junto a cada sección y el lápiz para editar arriba.
 - Rotaciones con su color del calendario, marcadas «En curso» con una barra de progreso; en la ficha, en qué día de la rotación estás y cuántos quedan.
