@@ -73,10 +73,10 @@ function crearPng(tam, escalaCruz) {
 
 mkdirSync('public', { recursive: true });
 const iconos = [
-  ['public/icon-192.png', 192, 0.6],
-  ['public/icon-512.png', 512, 0.6],
-  ['public/maskable-512.png', 512, 0.45], // Android recorta los bordes: cruz más pequeña
-  ['public/apple-touch-icon.png', 180, 0.6],
+  ['public/icon-192-v2.png', 192, 0.6],
+  ['public/icon-512-v2.png', 512, 0.6],
+  ['public/maskable-512-v2.png', 512, 0.45], // Android recorta los bordes: cruz más pequeña
+  ['public/apple-touch-icon-v2.png', 180, 0.6],
 ];
 for (const [ruta, tam, escala] of iconos) {
   writeFileSync(ruta, crearPng(tam, escala));

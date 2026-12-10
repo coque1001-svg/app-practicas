@@ -19,7 +19,7 @@ export default defineConfig({
       // 'prompt': la versión nueva espera a que el usuario pulse "Reiniciar ahora" (regla 4)
       registerType: 'prompt',
       injectRegister: false, // lo registramos nosotros en src/main.js
-      includeAssets: ['apple-touch-icon.png'],
+      includeAssets: ['apple-touch-icon-v2.png'],
       manifest: {
         name: 'Mis Prácticas',
         short_name: 'Mis Prácticas',
@@ -39,9 +39,9 @@ export default defineConfig({
           params: { title: 'title', text: 'text', url: 'url' },
         },
         icons: [
-          { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
-          { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },
-          { src: 'maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+          { src: 'icon-192-v2.png', sizes: '192x192', type: 'image/png' },
+          { src: 'icon-512-v2.png', sizes: '512x512', type: 'image/png' },
+          { src: 'maskable-512-v2.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
       workbox: {

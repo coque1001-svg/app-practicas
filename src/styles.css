@@ -735,7 +735,7 @@ main > .fab:first-child + h2.seccion { margin-top: 4px; }
 .apuntes-sesion li.mas a { color: var(--acento-apuntes-texto); font-weight: 600; }
 .pie-sesion { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 12px 12px 16px; }
 .pie-sesion .ayuda { margin: 0; }
-.lista-sesiones .pie-sesion .btn-anadir { margin: 0; padding: 4px 14px; min-height: 40px; border-radius: 999px; background: var(--superficie); border: 1px solid var(--acento-apuntes); color: var(--acento-apuntes-texto); }
+.lista-sesiones .pie-sesion .btn-anadir { display: inline-flex; align-items: center; justify-content: center; gap: 6px; margin: 0; padding: 4px 14px; min-height: 40px; border-radius: 999px; background: var(--superficie); border: 1px solid var(--acento-apuntes); color: var(--acento-apuntes-texto); }
 @media (prefers-color-scheme: dark) { .lista-sesiones .estado-rot.en-curso { color: #111518; } }
 
 /* Avisos-botón del Inicio (0.10.2): un toque hace la acción (copia, proteger, recuperar) */

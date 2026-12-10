@@ -4,10 +4,12 @@ La app muestra en ⚙️ Ajustes las novedades de las últimas versiones, leída
 Formato: un título `## versión — fecha` por versión (la más nueva arriba) y una línea `- ` por cambio, en lenguaje sencillo.
 La versión de arriba debe coincidir con la de `package.json` (lo comprueba un test).
 
-## 0.10.2 — 2026-12-09
+## 0.10.2 — 2026-12-10
 - Tus datos, más seguros: la app pide sola al móvil que no los borre para liberar espacio. Si no lo consigue, en Inicio sale «Datos sin proteger» con un botón «Proteger».
 - Copia de seguridad en un toque: cuando tienes cambios sin copiar (a los 5 días o tras 10 cambios), en Inicio sale «Hacer copia» y con pulsarlo ya está. Guarda el archivo en Drive o envíatelo.
 - Si la app aparece vacía, en Inicio sale «¿Tenías datos? Recupéralos» para importar tu copia directamente.
+- El icono nuevo llega también a las apps ya instaladas (en Android, Chrome lo cambia solo en unos días; puede preguntarte si aceptas el icono nuevo).
+- Arreglado: el texto del botón «+ Apunte» de la lista de Sesiones ahora sale centrado.
 
 ## 0.10.1 — 2026-12-04
 - Se elimina Horas por completo: ya no aparece en ningún sitio ni en las copias de seguridad. Tus rotaciones, sesiones, apuntes y tareas no cambian.
