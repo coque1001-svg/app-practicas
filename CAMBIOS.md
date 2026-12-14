@@ -4,6 +4,13 @@ La app muestra en ⚙️ Ajustes las novedades de las últimas versiones, leída
 Formato: un título `## versión — fecha` por versión (la más nueva arriba) y una línea `- ` por cambio, en lenguaje sencillo.
 La versión de arriba debe coincidir con la de `package.json` (lo comprueba un test).
 
+## 0.11.0 — 2026-12-14
+- Compartir un apunte, una sesión (con sus apuntes) o una rotación (con sus sesiones y apuntes): botón «Compartir» al final de cada ficha. Se envía un archivo .md por WhatsApp, correo, Drive…
+- Ese archivo sirve para Claude y para la app: otra persona lo abre en «Apuntes → Importar compartido…», elige el archivo y la app le propone en qué rotación y sesión suyas ponerlo (o crearlas).
+- Importar nunca borra ni duplica: los apuntes que ya tienes se saltan.
+- El archivo de «Exportar para Claude» también se puede importar así.
+- No se comparten tus tareas, tu tutor/a, las notas de la rotación ni las ⭐.
+
 ## 0.10.2 — 2026-12-10
 - Tus datos, más seguros: la app pide sola al móvil que no los borre para liberar espacio. Si no lo consigue, en Inicio sale «Datos sin proteger» con un botón «Proteger».
 - Copia de seguridad en un toque: cuando tienes cambios sin copiar (a los 5 días o tras 10 cambios), en Inicio sale «Hacer copia» y con pulsarlo ya está. Guarda el archivo en Drive o envíatelo.

@@ -72,6 +72,24 @@ Si el formato cambia, se sube `formatVersion` y el importador seguirá leyendo l
 
 Versiones: **1** (inicial) → **2** (rotaciones con `tipo` troncal/rotación y `horarios`; festivos y sesiones) → **3** (apuntes con `titulo` y `sesionId`; al borrar una sesión o rotación, sus apuntes se conservan) → **4** (tareas con `sesionId` y `prioridad`; al borrar una sesión o rotación, sus tareas también se conservan) → **5** (apuntes con `repasar`, la ⭐; las `etiquetas` ya existían).
 
+## Archivo compartido (.md con datos)
+
+Al compartir un apunte, una sesión o una rotación (o al «Exportar para Claude»), se crea un `.md` legible
+para Claude y, al final, un comentario HTML invisible con los datos para la app:
+
+```
+<!-- mis-practicas:datos (…)
+{"app":"mis-practicas","tipo":"compartido","formatVersion":5,"exportedAt":"…","descripcion":"…","datos":{"rotaciones":[…],"eventos":[…],"aprendizajes":[…]}}
+-->
+```
+
+- Dentro del JSON, `--` se escribe `--` para no cerrar el comentario.
+- No se comparten: tutor/a, notas de la rotación, la ⭐ de repaso ni las tareas.
+- Se importa en **Apuntes → Importar compartido…** (o Ajustes). Solo **añade**: propone juntar con tu rotación
+  (mismo id o mismo nombre) y tu sesión (mismo id, mismo día y título, o la única de ese día), o crearlas;
+  los apuntes que ya tienes (mismo id, o mismo título + fecha + texto) se saltan, así que no duplica.
+- Usa el mismo `formatVersion` que la copia de seguridad y pasa por la misma migración de versiones antiguas.
+
 ## Publicación en GitHub Pages
 
 - Repositorio: `app-practicas` (público), rama `main`.
